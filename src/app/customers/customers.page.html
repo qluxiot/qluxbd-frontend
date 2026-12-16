@@ -1,0 +1,71 @@
+<ion-header
+  ><ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Customers</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="edit()">Add customer</ion-button></ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar
+    ><ion-searchbar
+      placeholder="Search customers"
+      [(ngModel)]="search"
+      (ionInput)="load()"
+      [debounce]="300"
+    ></ion-searchbar
+  ></ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-list>
+    @for (c of customers(); track c.id) {
+    <ion-item button (click)="edit(c)">
+      <ion-label>
+        <h2>{{ c.customerCode }} - {{ c.companyName }}</h2>
+        <p>
+          {{ c.stateRegion }} · PIC: {{ c.pics[0]?.fullName }} · {{ c.projectCount }} projects · {{ fmt(c.totalValue)
+          }}@if (c.owner) { · {{ c.owner.fullName }} }
+        </p>
+      </ion-label>
+    </ion-item>
+    } @empty { <ion-item><ion-label>No customers.</ion-label></ion-item> }
+  </ion-list>
+  <ion-modal [isOpen]="open()" (didDismiss)="open.set(false)">
+    <ng-template>
+      <ion-header
+        ><ion-toolbar
+          ><ion-title>{{ editId ? 'Edit' : 'New' }} customer</ion-title>
+          <ion-buttons slot="end"><ion-button (click)="open.set(false)">Close</ion-button></ion-buttons></ion-toolbar
+        ></ion-header
+      >
+      <ion-content class="ion-padding">
+        <ion-item
+          ><ion-input label="Company name" labelPlacement="floating" [(ngModel)]="form.companyName"></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input label="Address" labelPlacement="floating" [(ngModel)]="form.address"></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input label="State / Region" labelPlacement="floating" [(ngModel)]="form.stateRegion"></ion-input
+        ></ion-item>
+        @if (auth.isAdmin()) {
+        <ion-item
+          ><ion-select label="Owner" [(ngModel)]="form.ownerId">
+            <ion-select-option value="">(me)</ion-select-option>
+            @for (u of users(); track u.id) { <ion-select-option [value]="u.id">{{ u.fullName }}</ion-select-option> }
+          </ion-select></ion-item
+        >
+        } @for (p of pics; track $index) {
+        <h4>PIC {{ $index + 1 }} {{ $index === 0 ? '(required)' : '(optional)' }}</h4>
+        <ion-item
+          ><ion-input label="Full name" labelPlacement="floating" [(ngModel)]="p.fullName"></ion-input
+        ></ion-item>
+        <ion-item><ion-input label="Phone" labelPlacement="floating" [(ngModel)]="p.phoneNumber"></ion-input></ion-item>
+        <ion-item><ion-input label="Email" labelPlacement="floating" [(ngModel)]="p.email"></ion-input></ion-item>
+        <ion-item
+          ><ion-input label="Designation" labelPlacement="floating" [(ngModel)]="p.designation"></ion-input
+        ></ion-item>
+        } @if (error()) { <ion-text color="danger"><p>{{ error() }}</p></ion-text> }
+        <ion-button expand="block" (click)="save()">Save</ion-button>
+        @if (editId) { <ion-button expand="block" color="danger" fill="outline" (click)="remove()">Delete</ion-button> }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

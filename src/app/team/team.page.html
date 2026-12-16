@@ -1,0 +1,57 @@
+<ion-header
+  ><ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Team</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="open.set(true)">Add user</ion-button></ion-buttons>
+  </ion-toolbar></ion-header
+>
+<ion-content class="ion-padding">
+  <ion-list>
+    @for (u of users(); track u.id) {
+    <ion-item>
+      <ion-label
+        ><h2>{{ u.fullName }}</h2>
+        <p>{{ u.email }} · {{ u.role === 'SUPER_ADMIN' ? 'Super Admin' : 'BD Executive' }} · {{ u.isActive ? 'Active' : 'Inactive' }}</p></ion-label
+      >
+      <ion-button fill="outline" slot="end" (click)="toggle(u)"
+        >{{ u.isActive ? 'Deactivate' : 'Activate' }}</ion-button
+      >
+    </ion-item>
+    }
+  </ion-list>
+  <ion-modal [isOpen]="open()" (didDismiss)="open.set(false)">
+    <ng-template>
+      <ion-header
+        ><ion-toolbar
+          ><ion-title>New user</ion-title>
+          <ion-buttons slot="end"><ion-button (click)="open.set(false)">Close</ion-button></ion-buttons></ion-toolbar
+        ></ion-header
+      >
+      <ion-content class="ion-padding">
+        <ion-item
+          ><ion-input label="Full name" labelPlacement="floating" [(ngModel)]="form.fullName"></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input label="Username" labelPlacement="floating" [(ngModel)]="form.email"></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input
+            label="Password (min 8)"
+            labelPlacement="floating"
+            type="password"
+            [(ngModel)]="form.password"
+          >
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input></ion-item>
+        <ion-item
+          ><ion-select label="Role" [(ngModel)]="form.role">
+            <ion-select-option value="BD">BD Executive</ion-select-option>
+            <ion-select-option value="SUPER_ADMIN">Super Admin</ion-select-option></ion-select
+          ></ion-item
+        >
+        @if (error()) { <ion-text color="danger"><p>{{ error() }}</p></ion-text> }
+        <ion-button expand="block" (click)="create()">Create</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

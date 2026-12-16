@@ -1,2 +1,95 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// QluxBD Portal design tokens
+// Brand: deep navy (trust / infrastructure) + solar amber (lighting / energy)
+
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --qlux-navy-900: #0a1f3c;
+  --qlux-navy-800: #0f2a4a;
+  --qlux-navy-700: #163a63;
+  --qlux-amber: #f5a623;
+  --qlux-surface: #ffffff;
+  --qlux-bg: #f3f6fa;
+  --qlux-border: #e3e9f1;
+  --qlux-text: #1b2a3d;
+  --qlux-muted: #6b7a90;
+  --qlux-radius: 14px;
+  --qlux-radius-sm: 10px;
+  --qlux-shadow: 0 1px 2px rgba(15, 42, 74, 0.06), 0 6px 18px rgba(15, 42, 74, 0.07);
+  --qlux-shadow-lg: 0 10px 40px rgba(10, 31, 60, 0.18);
+
+  --ion-font-family: var(--font-sans);
+
+  // Primary: navy
+  --ion-color-primary: #0f2a4a;
+  --ion-color-primary-rgb: 15, 42, 74;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0d2441;
+  --ion-color-primary-tint: #273f5c;
+
+  // Secondary: amber accent
+  --ion-color-secondary: #f5a623;
+  --ion-color-secondary-rgb: 245, 166, 35;
+  --ion-color-secondary-contrast: #0a1f3c;
+  --ion-color-secondary-contrast-rgb: 10, 31, 60;
+  --ion-color-secondary-shade: #d89220;
+  --ion-color-secondary-tint: #f6af3a;
+
+  // Tertiary: bright blue
+  --ion-color-tertiary: #2f80ed;
+  --ion-color-tertiary-rgb: 47, 128, 237;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #2971d1;
+  --ion-color-tertiary-tint: #4490ef;
+
+  --ion-color-success: #1faa73;
+  --ion-color-success-rgb: 31, 170, 115;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b9667;
+  --ion-color-success-tint: #35b383;
+
+  --ion-color-warning: #f5a623;
+  --ion-color-warning-rgb: 245, 166, 35;
+  --ion-color-warning-contrast: #0a1f3c;
+  --ion-color-warning-contrast-rgb: 10, 31, 60;
+  --ion-color-warning-shade: #d89220;
+  --ion-color-warning-tint: #f6af3a;
+
+  --ion-color-danger: #e5484d;
+  --ion-color-danger-rgb: 229, 72, 77;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ca3f44;
+  --ion-color-danger-tint: #e85a5f;
+
+  --ion-background-color: var(--qlux-bg);
+  --ion-background-color-rgb: 243, 246, 250;
+  --ion-text-color: var(--qlux-text);
+  --ion-text-color-rgb: 27, 42, 61;
+  --ion-item-background: var(--qlux-surface);
+  --ion-toolbar-background: var(--qlux-surface);
+  --ion-border-color: var(--qlux-border);
+}
+
+// Keep the brand look consistent: dark system mode only darkens surfaces.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --qlux-surface: #14243b;
+    --qlux-bg: #0b1626;
+    --qlux-border: #233654;
+    --qlux-text: #e6edf7;
+    --qlux-muted: #93a4bd;
+    --ion-background-color: #0b1626;
+    --ion-background-color-rgb: 11, 22, 38;
+    --ion-text-color: #e6edf7;
+    --ion-text-color-rgb: 230, 237, 247;
+    --ion-item-background: #14243b;
+    --ion-toolbar-background: #14243b;
+    --ion-color-primary: #4a86d8;
+    --ion-color-primary-rgb: 74, 134, 216;
+    --ion-color-primary-shade: #4177bf;
+    --ion-color-primary-tint: #5c93dd;
+  }
+}

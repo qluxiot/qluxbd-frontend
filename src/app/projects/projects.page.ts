@@ -1,0 +1,219 @@
+import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCardContent,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonMenuButton,
+  IonModal,
+  IonNote,
+  IonRange,
+  IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonText,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+
+import { ApiService } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
+import type { Activity, Customer, Pic, Project, User } from '../core/models';
+import { PRODUCTS, STAGES, myr, stageProgress } from '../core/models';
+
+const blank = () => ({
+  customerId: '',
+  projectName: '',
+  siteLocation: '',
+  productsOffered: [] as string[],
+  projectValue: 0,
+  startDate: '',
+  estimatedCompletionDate: '',
+  nextFollowUpDate: '',
+  stage: STAGES[0].name,
+  progressPercentage: STAGES[0].progress,
+  lostReason: '',
+});
+
+@Component({
+  selector: 'app-projects',
+  templateUrl: 'projects.page.html',
+  styleUrls: ['projects.page.scss'],
+  imports: [
+    DatePipe,
+    FormsModule,
+    IonButton,
+    IonButtons,
+    IonCard,
+    IonCardContent,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonMenuButton,
+    IonModal,
+    IonNote,
+    IonRange,
+    IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
+    IonText,
+    IonTitle,
+    IonToolbar,
+  ],
+})
+export class ProjectsPage {
+  stageClass(stage: string): string {
+    if (stage === 'Closed Lost') return 'lost';
+    if (stage === 'Closed Won (PO Received)' || stage === 'Completed') return 'won';
+    if (stage === 'Delivery & Installation' || stage === 'Testing & Commissioning (T&C)') return 'warn';
+    return '';
+  }
+
+  private api = inject(ApiService);
+  private route = inject(ActivatedRoute);
+  auth = inject(AuthService);
+  stages = STAGES;
+  products = PRODUCTS;
+  fmt = myr;
+  view: 'table' | 'board' = 'table';
+  search = '';
+  stageFilter = '';
+  ownerFilter = '';
+  projects = signal<Project[]>([]);
+  customers = signal<Customer[]>([]);
+  users = signal<User[]>([]);
+  activities = signal<Activity[]>([]);
+  pics = signal<Pic[]>([]);
+  open = signal(false);
+  error = signal('');
+  editId = '';
+  remark = '';
+  form = blank();
+
+  constructor() {
+    this.api.customers().subscribe((c) => this.customers.set(c));
+    if (this.auth.isAdmin()) this.api.users().subscribe((u) => this.users.set(u));
+    this.load();
+    const openId = this.route.snapshot.queryParamMap.get('open');
+    if (openId) this.api.project(openId).subscribe((p) => this.openProject(p));
+  }
+
+  load(): void {
+    this.api
+      .projects({ search: this.search, stage: this.stageFilter, ownerId: this.ownerFilter })
+      .subscribe((p) => this.projects.set(p));
+  }
+
+  byStage(stage: string): Project[] {
+    return this.projects().filter((p) => p.stage === stage);
+  }
+
+  openProject(p?: Project): void {
+    this.error.set('');
+    this.remark = '';
+    this.editId = p?.id ?? '';
+    this.form = p
+      ? {
+          customerId: p.customerId,
+          projectName: p.projectName,
+          siteLocation: p.siteLocation,
+          productsOffered: p.productsOffered ?? [],
+          projectValue: Number(p.projectValue),
+          startDate: p.startDate?.slice(0, 10) ?? '',
+          estimatedCompletionDate: p.estimatedCompletionDate?.slice(0, 10) ?? '',
+          nextFollowUpDate: p.nextFollowUpDate?.slice(0, 10) ?? '',
+          stage: p.stage,
+          progressPercentage: p.progressPercentage,
+          lostReason: p.lostReason ?? '',
+        }
+      : blank();
+    this.pics.set(p?.customer?.pics ?? []);
+    this.activities.set([]);
+    if (p) this.api.project(p.id).subscribe((d) => this.activities.set(d.activities ?? []));
+    this.open.set(true);
+  }
+
+  onStage(): void {
+    this.form.progressPercentage = stageProgress(this.form.stage);
+  }
+
+  save(): void {
+    const f = this.form;
+    if (!f.customerId || !f.projectName || !f.siteLocation) {
+      this.error.set('Customer, project name and site location are required');
+      return;
+    }
+    if (f.stage === 'Closed Lost' && !f.lostReason.trim()) {
+      const reason = prompt('Reason for Closed Lost?');
+      if (!reason?.trim()) {
+        this.error.set('A lost reason is required for Closed Lost');
+        return;
+      }
+      f.lostReason = reason.trim();
+    }
+    const body: Record<string, unknown> = {
+      projectName: f.projectName,
+      siteLocation: f.siteLocation,
+      productsOffered: f.productsOffered,
+      projectValue: Number(f.projectValue),
+      stage: f.stage,
+      progressPercentage: Number(f.progressPercentage),
+    };
+    if (!this.editId) body['customerId'] = f.customerId;
+    if (f.startDate) body['startDate'] = f.startDate;
+    if (f.estimatedCompletionDate) body['estimatedCompletionDate'] = f.estimatedCompletionDate;
+    if (f.nextFollowUpDate) body['nextFollowUpDate'] = f.nextFollowUpDate;
+    if (f.stage === 'Closed Lost') body['lostReason'] = f.lostReason;
+    const req = this.editId ? this.api.updateProject(this.editId, body) : this.api.createProject(body);
+    req.subscribe({
+      next: () => {
+        this.open.set(false);
+        this.load();
+      },
+      error: (e: { error?: { message?: string | string[] } }) =>
+        this.error.set([e.error?.message ?? 'Failed'].flat().join(', ')),
+    });
+  }
+
+  remove(): void {
+    if (!confirm('Delete this project?')) return;
+    this.api.deleteProject(this.editId).subscribe(() => {
+      this.open.set(false);
+      this.load();
+    });
+  }
+
+  addRemark(): void {
+    if (!this.remark.trim()) return;
+    this.api.addActivity(this.editId, this.remark.trim()).subscribe((a) => {
+      this.activities.update((l) => [a, ...l]);
+      this.remark = '';
+    });
+  }
+
+  exportXlsx(): void {
+    this.api.export(this.ownerFilter || undefined).subscribe((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'qluxbd-projects.xlsx';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+}

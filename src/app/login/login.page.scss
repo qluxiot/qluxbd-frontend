@@ -1,0 +1,33 @@
+.login-bg {
+  --background: radial-gradient(1200px 600px at 10% -10%, #1d4f8f 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, rgba(245, 166, 35, 0.35) 0%, transparent 55%),
+    linear-gradient(160deg, #0a1f3c, #0f2a4a 60%, #163a63);
+}
+.wrap {
+  min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 16px; gap: 24px;
+}
+.hero { text-align: center; color: #fff; }
+.hero h1 { color: #fff; margin: 14px 0 4px; font-size: 1.7rem; font-weight: 800; }
+.hero p { color: #b7c4d8; margin: 0; font-size: 0.95rem; }
+.logo {
+  width: 64px; height: 64px; border-radius: 18px; margin: 0 auto;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #f5a623, #ffcf6b);
+  color: #0a1f3c; font-weight: 900; font-size: 2rem;
+  box-shadow: 0 10px 30px rgba(245, 166, 35, 0.4);
+}
+.form-card {
+  width: 100%; max-width: 400px;
+  background: #fff; color: #1b2a3d;
+  border-radius: 20px; padding: 30px 28px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.form-card h2 { margin: 0; font-size: 1.35rem; font-weight: 800; color: #0f2a4a; }
+.form-card .sub { margin: 4px 0 20px; color: #6b7a90; font-size: 0.9rem; }
+.err {
+  margin: 4px 0 6px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(229, 72, 77, 0.1); color: #b3282d; font-size: 0.85rem; font-weight: 600;
+}
+.foot { color: #7f93b0; font-size: 0.75rem; margin: 0; }

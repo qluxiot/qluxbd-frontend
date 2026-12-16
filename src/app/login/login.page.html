@@ -1,0 +1,51 @@
+<ion-content class="login-bg" [fullscreen]="true">
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo">Q</div>
+      <h1>Qlux Group Sdn Bhd</h1>
+      <p>Business Development Pipeline &amp; Project Tracking</p>
+    </div>
+    <div class="form-card">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to your account</p>
+      <form (ngSubmit)="submit()">
+        <ion-item lines="none">
+          <ion-input
+            label="Username"
+            labelPlacement="floating"
+            type="text"
+            name="email"
+            autocomplete="username"
+            [(ngModel)]="email"
+            required
+          ></ion-input>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-input
+            label="Password"
+            labelPlacement="floating"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+            required
+          >
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+        </ion-item>
+        @if (error()) {
+        <div class="err">{{ error() }}</div>
+        }
+        <ion-button expand="block" type="submit" color="primary" [disabled]="busy()">
+          {{ busy() ? 'Signing in...' : 'Sign in' }}
+        </ion-button>
+      </form>
+    </div>
+    <p class="foot">
+      &copy; Qlux Group Sdn Bhd ·
+      <a href="https://wa.me/601125486248" target="_blank" rel="noopener noreferrer">
+        Developed by &lt;/&gt; Triple47 Developer
+      </a>
+    </p>
+  </div>
+</ion-content>

@@ -1,0 +1,50 @@
+<ion-split-pane contentId="main">
+  <ion-menu contentId="main" class="side">
+    <ion-content class="side-content">
+      <div class="brand">
+        <div class="logo">Q</div>
+        <div>
+          <div class="brand-name">Qlux Group</div>
+          <div class="brand-sub">BD Pipeline Portal</div>
+        </div>
+      </div>
+
+      <ion-list lines="none" class="nav">
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item routerLink="/home" routerLinkActive="active" button detail="false"
+            ><ion-label>Dashboard</ion-label></ion-item
+          >
+          <ion-item routerLink="/projects" routerLinkActive="active" button detail="false"
+            ><ion-label>Projects</ion-label></ion-item
+          >
+          <ion-item routerLink="/customers" routerLinkActive="active" button detail="false"
+            ><ion-label>Customers</ion-label></ion-item
+          >
+          @if (auth.isAdmin()) {
+            <ion-item routerLink="/team" routerLinkActive="active" button detail="false"
+              ><ion-label>Team</ion-label></ion-item
+            >
+          }
+        </ion-menu-toggle>
+      </ion-list>
+
+      <div class="user-box">
+        <div class="avatar">{{ (auth.user()?.fullName || '?').charAt(0).toUpperCase() }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ auth.user()?.fullName }}</div>
+          <div class="user-role">{{ auth.isAdmin() ? 'Super Admin' : 'BD Executive' }}</div>
+        </div>
+        <button type="button" class="logout" (click)="auth.logout()">Logout</button>
+        <a
+          class="dev-credit"
+          href="https://wa.me/601125486248"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Developed by &lt;/&gt; Triple47 Developer
+        </a>
+      </div>
+    </ion-content>
+  </ion-menu>
+  <ion-router-outlet id="main"></ion-router-outlet>
+</ion-split-pane>

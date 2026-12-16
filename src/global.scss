@@ -35,3 +35,160 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* ==========================================================================
+   QluxBD Portal - global design system
+   ========================================================================== */
+
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { color: var(--qlux-text); letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; margin: 28px 0 12px; }
+a { color: var(--ion-color-tertiary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- Page container: comfortable max width on desktop ---- */
+ion-content.ion-padding::part(scroll) { padding: 20px; }
+@media (min-width: 992px) {
+  ion-content.ion-padding::part(scroll) { padding: 28px 36px; }
+}
+
+/* ---- Toolbars / headers ---- */
+ion-header ion-toolbar {
+  --border-width: 0;
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+ion-header ion-toolbar[color="primary"] {
+  --background: linear-gradient(110deg, var(--qlux-navy-900), var(--qlux-navy-700));
+  --color: #fff;
+}
+ion-header ion-toolbar ion-title { font-weight: 700; letter-spacing: -0.01em; }
+ion-header::after { display: none; }
+ion-header ion-toolbar ion-buttons ion-button {
+  --border-radius: 10px;
+  font-weight: 600;
+  text-transform: none;
+}
+ion-header ion-toolbar[color="primary"] ion-buttons ion-button { --background: rgba(255, 255, 255, 0.12); --color: #fff; }
+ion-header ion-toolbar[color="primary"] ion-buttons ion-button:hover { --background: rgba(255, 255, 255, 0.22); }
+ion-header ion-toolbar[color="primary"] ion-buttons ion-menu-button { --color: #fff; }
+
+/* ---- Buttons ---- */
+ion-button { --border-radius: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+ion-button[expand="block"] { margin: 14px 0 0; --box-shadow: 0 4px 12px rgba(15, 42, 74, 0.2); min-height: 46px; }
+ion-button[fill="outline"] { --box-shadow: none; }
+
+/* ---- Lists & items as clean cards ---- */
+ion-list { background: transparent; padding: 0; }
+ion-content > ion-list,
+ion-content > ion-modal ~ ion-list { display: block; }
+ion-content ion-list > ion-item {
+  --background: var(--qlux-surface);
+  --border-color: var(--qlux-border);
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
+  margin-bottom: 8px;
+  border: 1px solid var(--qlux-border);
+  border-radius: var(--qlux-radius-sm);
+  box-shadow: var(--qlux-shadow);
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+ion-content ion-list > ion-item[button]:hover { transform: translateY(-1px); box-shadow: var(--qlux-shadow-lg); }
+ion-item ion-label h2 { font-weight: 700; font-size: 1rem; color: var(--qlux-text); }
+ion-item ion-label p { color: var(--qlux-muted); font-size: 0.85rem; }
+
+/* ---- Form fields (modals + login) ---- */
+ion-modal ion-item,
+.form-card ion-item {
+  --background: var(--qlux-surface);
+  --border-radius: var(--qlux-radius-sm);
+  --border-color: var(--qlux-border);
+  --padding-start: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--qlux-border);
+  border-radius: var(--qlux-radius-sm);
+}
+ion-modal ion-item:focus-within,
+.form-card ion-item:focus-within { border-color: var(--ion-color-tertiary); box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.18); }
+ion-modal h3, ion-modal h4 { margin: 20px 0 10px; color: var(--ion-color-primary); }
+ion-modal h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--qlux-muted); }
+
+/* Modals: centered card on desktop */
+ion-modal {
+  --border-radius: 18px;
+  --box-shadow: var(--qlux-shadow-lg);
+}
+@media (min-width: 768px) {
+  ion-modal { --width: 640px; --height: 90%; --max-height: 860px; }
+}
+ion-modal ion-header ion-toolbar { --background: var(--qlux-surface); --border-width: 0 0 1px 0; --border-color: var(--qlux-border); }
+
+/* ---- Searchbar & selects ---- */
+ion-searchbar { --border-radius: 12px; --box-shadow: none; --background: var(--qlux-bg); padding: 8px 12px; }
+ion-header ion-toolbar ion-segment { --background: var(--qlux-bg); border-radius: 12px; margin: 4px 8px; max-width: 320px; }
+ion-segment-button { --indicator-color: var(--ion-color-primary); --color-checked: #fff; --border-radius: 10px; font-weight: 600; text-transform: none; min-height: 34px; }
+ion-header ion-toolbar ion-select { --padding-start: 14px; }
+.flt { max-width: 260px; display: inline-block; margin-right: 8px; }
+
+/* ---- Cards (KPI + kanban cards) ---- */
+ion-card {
+  margin: 0;
+  background: var(--qlux-surface);
+  border: 1px solid var(--qlux-border);
+  border-radius: var(--qlux-radius);
+  box-shadow: var(--qlux-shadow);
+}
+ion-card-subtitle { color: var(--qlux-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+ion-card-title { color: var(--qlux-text); font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+
+/* ---- Tables ---- */
+.scroll {
+  overflow-x: auto;
+  background: var(--qlux-surface);
+  border: 1px solid var(--qlux-border);
+  border-radius: var(--qlux-radius);
+  box-shadow: var(--qlux-shadow);
+}
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th {
+  position: sticky; top: 0;
+  background: color-mix(in srgb, var(--ion-color-primary) 6%, var(--qlux-surface));
+  color: var(--qlux-muted);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  text-align: left; white-space: nowrap;
+}
+th, td { padding: 12px 16px; border-bottom: 1px solid var(--qlux-border); text-align: left; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td, tr.row:hover td { background: color-mix(in srgb, var(--ion-color-tertiary) 6%, transparent); }
+tr.row { cursor: pointer; }
+td:first-child { font-weight: 600; color: var(--ion-color-primary); white-space: nowrap; }
+
+/* ---- Pills / badges / progress ---- */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  background: rgba(47, 128, 237, 0.12); color: var(--ion-color-tertiary-shade);
+}
+.badge.won { background: rgba(31, 170, 115, 0.14); color: #137a53; }
+.badge.lost { background: rgba(229, 72, 77, 0.14); color: #b3282d; }
+.badge.warn { background: rgba(245, 166, 35, 0.2); color: #8a5a00; }
+.bar { width: 90px; height: 8px; border-radius: 99px; background: var(--qlux-border); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+.bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--ion-color-tertiary), var(--ion-color-success)); }
+
+/* ---- Kanban board ---- */
+.board { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.col {
+  min-width: 260px; flex: 0 0 260px;
+  background: color-mix(in srgb, var(--ion-color-primary) 5%, var(--qlux-bg));
+  border: 1px solid var(--qlux-border);
+  border-radius: var(--qlux-radius); padding: 10px;
+}
+.col h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--qlux-muted); margin: 4px 6px 10px; }
+.col ion-card { margin-bottom: 10px; box-shadow: var(--qlux-shadow); border-left: 4px solid var(--qlux-amber); }
+.col ion-card ion-card-content { font-size: 0.88rem; color: var(--qlux-text); line-height: 1.5; }
+
+/* ---- Utility ---- */
+ion-note { color: var(--qlux-muted); }
+ion-range { --bar-background-active: var(--ion-color-tertiary); --knob-background: var(--ion-color-primary); }
+ion-menu { --background: var(--qlux-navy-900); --width: 250px; }

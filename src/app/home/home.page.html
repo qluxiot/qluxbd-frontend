@@ -1,21 +1,79 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
+<ion-header
+  ><ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Dashboard</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="exportXlsx()">Export Excel</ion-button></ion-buttons>
+  </ion-toolbar></ion-header
+>
+<ion-content class="ion-padding">
+  @if (auth.isAdmin()) {
+  <ion-item class="owner-filter">
+    <ion-select label="Salesperson" [(ngModel)]="ownerId" (ionChange)="load()">
+      <ion-select-option value="">All</ion-select-option>
+      @for (u of users(); track u.id) { <ion-select-option [value]="u.id">{{ u.fullName }}</ion-select-option> }
+    </ion-select>
+  </ion-item>
+  } @if (data(); as d) {
+  <div class="cards">
+    <ion-card
+      ><ion-card-header
+        ><ion-card-subtitle>Pipeline Value</ion-card-subtitle
+        ><ion-card-title>{{ fmt(d.pipelineValue) }}</ion-card-title></ion-card-header
+      ></ion-card
+    >
+    <ion-card
+      ><ion-card-header
+        ><ion-card-subtitle>Closed Won</ion-card-subtitle
+        ><ion-card-title>{{ fmt(d.closedWonValue) }}</ion-card-title></ion-card-header
+      ></ion-card
+    >
+    <ion-card
+      ><ion-card-header
+        ><ion-card-subtitle>Active Projects</ion-card-subtitle
+        ><ion-card-title>{{ d.activeProjects }}</ion-card-title></ion-card-header
+      ></ion-card
+    >
+    <ion-card
+      ><ion-card-header
+        ><ion-card-subtitle>Follow-ups Due</ion-card-subtitle
+        ><ion-card-title>{{ d.followUpsDue }}</ion-card-title></ion-card-header
+      ></ion-card
+    >
   </div>
+  <h3>Follow-ups due / overdue</h3>
+  <ion-list>
+    @for (p of d.followUps; track p.id) {
+    <ion-item routerLink="/projects" [queryParams]="{ open: p.id }" button>
+      <ion-label>
+        <h2>{{ p.projectCode }} - {{ p.projectName }}</h2>
+        <p>{{ p.customer?.companyName }} · {{ p.stage }} · due {{ p.nextFollowUpDate }}</p>
+      </ion-label>
+    </ion-item>
+    } @empty { <ion-item><ion-label>Nothing due.</ion-label></ion-item> }
+  </ion-list>
+  @if (d.leaderboard) {
+  <h3>Team leaderboard</h3>
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>Customers</th>
+        <th>Active</th>
+        <th>Pipeline</th>
+        <th>Closed Won</th>
+        <th>Overdue</th>
+      </tr>
+      @for (r of d.leaderboard; track r.userId) {
+      <tr>
+        <td>{{ r.fullName }}</td>
+        <td>{{ r.totalCustomers }}</td>
+        <td>{{ r.activeProjects }}</td>
+        <td>{{ fmt(r.pipelineValue) }}</td>
+        <td>{{ fmt(r.closedWonValue) }}</td>
+        <td>{{ r.overdueFollowUps }}</td>
+      </tr>
+      }
+    </table>
+  </div>
+  } }
 </ion-content>
