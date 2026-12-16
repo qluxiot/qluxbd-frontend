@@ -4,29 +4,43 @@
     <ion-title>Customers</ion-title>
     <ion-buttons slot="end"><ion-button (click)="edit()">Add customer</ion-button></ion-buttons>
   </ion-toolbar>
-  <ion-toolbar
-    ><ion-searchbar
-      placeholder="Search customers"
-      [(ngModel)]="search"
-      (ionInput)="load()"
-      [debounce]="300"
-    ></ion-searchbar
-  ></ion-toolbar>
 </ion-header>
 <ion-content class="ion-padding">
-  <ion-list>
-    @for (c of customers(); track c.id) {
-    <ion-item button (click)="edit(c)">
-      <ion-label>
-        <h2>{{ c.customerCode }} - {{ c.companyName }}</h2>
-        <p>
-          {{ c.stateRegion }} · PIC: {{ c.pics[0]?.fullName }} · {{ c.projectCount }} projects · {{ fmt(c.totalValue)
-          }}@if (c.owner) { · {{ c.owner.fullName }} }
-        </p>
-      </ion-label>
-    </ion-item>
-    } @empty { <ion-item><ion-label>No customers.</ion-label></ion-item> }
-  </ion-list>
+  <ion-searchbar
+    style="margin-bottom: 16px; padding: 0; --background: var(--qlux-surface); border: 1px solid var(--qlux-border-subtle); border-radius: 10px;"
+    placeholder="Search customers..."
+    [(ngModel)]="search"
+    (ionInput)="load()"
+    [debounce]="300"
+  ></ion-searchbar>
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Code</th>
+        <th>Company</th>
+        <th>Region</th>
+        <th>Primary PIC</th>
+        <th>Projects</th>
+        <th>Total Value</th>
+        <th>Owner</th>
+      </tr>
+      @for (c of customers(); track c.id) {
+      <tr class="row" (click)="edit(c)">
+        <td>{{ c.customerCode }}</td>
+        <td>{{ c.companyName }}</td>
+        <td>{{ c.stateRegion || '—' }}</td>
+        <td>{{ c.pics[0]?.fullName || '—' }}</td>
+        <td>{{ c.projectCount }}</td>
+        <td>{{ fmt(c.totalValue) }}</td>
+        <td>{{ c.owner?.fullName || '—' }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="7" style="text-align: center; color: var(--qlux-muted);">No customers found.</td>
+      </tr>
+      }
+    </table>
+  </div>
   <ion-modal [isOpen]="open()" (didDismiss)="open.set(false)">
     <ng-template>
       <ion-header

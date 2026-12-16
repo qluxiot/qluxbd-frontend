@@ -1,95 +1,113 @@
-// QluxBD Portal design tokens
-// Brand: deep navy (trust / infrastructure) + solar amber (lighting / energy)
+// QluxBD Portal design tokens (Alata + Instrument Sans, Deep Navy + Brand Amber)
 
 :root {
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --qlux-navy-900: #0a1f3c;
-  --qlux-navy-800: #0f2a4a;
-  --qlux-navy-700: #163a63;
-  --qlux-amber: #f5a623;
+  --font-headline: "Alata", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --qlux-primary: #000f1d;
+  --qlux-primary-container: #0f2537;
+  --qlux-on-primary-container: #dce6f2;
+  --qlux-amber: #f59e0b;
+
   --qlux-surface: #ffffff;
-  --qlux-bg: #f3f6fa;
-  --qlux-border: #e3e9f1;
-  --qlux-text: #1b2a3d;
-  --qlux-muted: #6b7a90;
-  --qlux-radius: 14px;
-  --qlux-radius-sm: 10px;
-  --qlux-shadow: 0 1px 2px rgba(15, 42, 74, 0.06), 0 6px 18px rgba(15, 42, 74, 0.07);
-  --qlux-shadow-lg: 0 10px 40px rgba(10, 31, 60, 0.18);
+  --qlux-bg: #fbf9fa;
+  --qlux-surface-low: #f5f3f5;
+  --qlux-surface-container: #efedef;
+  --qlux-border: #c3c7cd;
+  --qlux-border-subtle: #e0e2e9;
+  --qlux-text: #1b1c1d;
+  --qlux-muted: #43474c;
+
+  --qlux-success: #15803d;
+  --qlux-success-bg: #dcfce7;
+  --qlux-success-text: #14532d;
+  --qlux-warning: #b45309;
+  --qlux-warning-bg: #fef3c7;
+  --qlux-warning-text: #78350f;
+  --qlux-error: #ba1a1a;
+  --qlux-error-bg: #ffdad6;
+  --qlux-error-text: #93000a;
+
+  --qlux-radius: 12px;
+  --qlux-radius-sm: 8px;
+  --qlux-shadow: none;
+  --qlux-shadow-lg: 0 12px 32px rgba(0, 15, 29, 0.14);
 
   --ion-font-family: var(--font-sans);
 
-  // Primary: navy
-  --ion-color-primary: #0f2a4a;
-  --ion-color-primary-rgb: 15, 42, 74;
+  --ion-color-primary: #0f2537;
+  --ion-color-primary-rgb: 15, 37, 55;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0d2441;
-  --ion-color-primary-tint: #273f5c;
+  --ion-color-primary-shade: #000f1d;
+  --ion-color-primary-tint: #1d3245;
 
-  // Secondary: amber accent
-  --ion-color-secondary: #f5a623;
-  --ion-color-secondary-rgb: 245, 166, 35;
-  --ion-color-secondary-contrast: #0a1f3c;
-  --ion-color-secondary-contrast-rgb: 10, 31, 60;
-  --ion-color-secondary-shade: #d89220;
-  --ion-color-secondary-tint: #f6af3a;
+  --ion-color-secondary: #f59e0b;
+  --ion-color-secondary-rgb: 245, 158, 11;
+  --ion-color-secondary-contrast: #000f1d;
+  --ion-color-secondary-contrast-rgb: 0, 15, 29;
+  --ion-color-secondary-shade: #d97706;
+  --ion-color-secondary-tint: #fbbf24;
 
-  // Tertiary: bright blue
-  --ion-color-tertiary: #2f80ed;
-  --ion-color-tertiary-rgb: 47, 128, 237;
+  --ion-color-tertiary: #904d00;
+  --ion-color-tertiary-rgb: 144, 77, 0;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #2971d1;
-  --ion-color-tertiary-tint: #4490ef;
+  --ion-color-tertiary-shade: #6e3900;
+  --ion-color-tertiary-tint: #b45309;
 
-  --ion-color-success: #1faa73;
-  --ion-color-success-rgb: 31, 170, 115;
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #1b9667;
-  --ion-color-success-tint: #35b383;
+  --ion-color-success-shade: #14532d;
+  --ion-color-success-tint: #16a34a;
 
-  --ion-color-warning: #f5a623;
-  --ion-color-warning-rgb: 245, 166, 35;
-  --ion-color-warning-contrast: #0a1f3c;
-  --ion-color-warning-contrast-rgb: 10, 31, 60;
-  --ion-color-warning-shade: #d89220;
-  --ion-color-warning-tint: #f6af3a;
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #78350f;
+  --ion-color-warning-tint: #d97706;
 
-  --ion-color-danger: #e5484d;
-  --ion-color-danger-rgb: 229, 72, 77;
+  --ion-color-danger: #ba1a1a;
+  --ion-color-danger-rgb: 186, 26, 26;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #ca3f44;
-  --ion-color-danger-tint: #e85a5f;
+  --ion-color-danger-shade: #93000a;
+  --ion-color-danger-tint: #dc2626;
 
   --ion-background-color: var(--qlux-bg);
-  --ion-background-color-rgb: 243, 246, 250;
+  --ion-background-color-rgb: 251, 249, 250;
   --ion-text-color: var(--qlux-text);
-  --ion-text-color-rgb: 27, 42, 61;
+  --ion-text-color-rgb: 27, 28, 29;
   --ion-item-background: var(--qlux-surface);
   --ion-toolbar-background: var(--qlux-surface);
   --ion-border-color: var(--qlux-border);
 }
 
-// Keep the brand look consistent: dark system mode only darkens surfaces.
 @media (prefers-color-scheme: dark) {
   :root {
-    --qlux-surface: #14243b;
-    --qlux-bg: #0b1626;
-    --qlux-border: #233654;
-    --qlux-text: #e6edf7;
-    --qlux-muted: #93a4bd;
-    --ion-background-color: #0b1626;
-    --ion-background-color-rgb: 11, 22, 38;
-    --ion-text-color: #e6edf7;
-    --ion-text-color-rgb: 230, 237, 247;
-    --ion-item-background: #14243b;
-    --ion-toolbar-background: #14243b;
-    --ion-color-primary: #4a86d8;
-    --ion-color-primary-rgb: 74, 134, 216;
-    --ion-color-primary-shade: #4177bf;
-    --ion-color-primary-tint: #5c93dd;
+    --qlux-surface: #0d0e10;
+    --qlux-bg: #121315;
+    --qlux-surface-low: #1b1c1d;
+    --qlux-surface-container: #1f2021;
+    --qlux-border: #43474c;
+    --qlux-border-subtle: #292a2b;
+    --qlux-text: #e3e2e4;
+    --qlux-muted: #c3c7cd;
+
+    --ion-background-color: #121315;
+    --ion-background-color-rgb: 18, 19, 21;
+    --ion-text-color: #e3e2e4;
+    --ion-text-color-rgb: 227, 226, 228;
+    --ion-item-background: #0d0e10;
+    --ion-toolbar-background: #0d0e10;
+    --ion-color-primary: #b3c9e0;
+    --ion-color-primary-rgb: 179, 201, 224;
+    --ion-color-primary-contrast: #1d3245;
+    --ion-color-primary-shade: #9ab3ce;
+    --ion-color-primary-tint: #dce6f2;
   }
 }

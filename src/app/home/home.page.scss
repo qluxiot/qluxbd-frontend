@@ -1,16 +1,13 @@
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 8px;
 }
-.cards ion-card { position: relative; overflow: hidden; }
-.cards ion-card::before {
-  content: '';
-  position: absolute; inset: 0 auto 0 0; width: 5px;
-  background: var(--ion-color-tertiary);
+@media (min-width: 992px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
-.cards ion-card:nth-child(2)::before { background: var(--ion-color-success); }
-.cards ion-card:nth-child(3)::before { background: var(--qlux-amber); }
-.cards ion-card:nth-child(4)::before { background: var(--ion-color-danger); }
 .owner-filter { max-width: 340px; margin-bottom: 20px; }

@@ -1,1 +1,27 @@
 .row { cursor: pointer; }
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.view-seg {
+  width: 180px;
+  flex: 0 0 auto;
+  background: var(--qlux-surface-container);
+  border-radius: 10px;
+  padding: 3px;
+}
+.search-inp {
+  flex: 1 1 220px;
+  padding: 0;
+  --background: var(--qlux-surface);
+  border: 1px solid var(--qlux-border-subtle);
+  border-radius: 10px;
+}
+.flt {
+  flex: 0 1 210px;
+  min-width: 160px;
+  --background: var(--qlux-surface);
+}

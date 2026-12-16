@@ -1,17 +1,16 @@
 .side-content {
-  --background: linear-gradient(180deg, #0a1f3c 0%, #0f2a4a 100%);
-  --color: #e6edf7;
+  --background: var(--qlux-primary-container);
+  --color: var(--qlux-on-primary-container);
 }
 .brand { display: flex; align-items: center; gap: 12px; padding: 24px 20px 20px; }
 .logo {
-  width: 40px; height: 40px; border-radius: 12px;
+  width: 36px; height: 36px; border-radius: 8px;
   display: grid; place-items: center;
-  background: linear-gradient(135deg, #f5a623, #ffcf6b);
-  color: #0a1f3c; font-weight: 900; font-size: 1.3rem;
-  box-shadow: 0 6px 16px rgba(245, 166, 35, 0.35);
+  background: var(--qlux-amber);
+  color: var(--qlux-primary); font-family: var(--font-headline); font-weight: 700; font-size: 1.15rem;
 }
-.brand-name { color: #fff; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
-.brand-sub { color: #93a4bd; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.brand-name { font-family: var(--font-headline); color: #fff; font-weight: 400; font-size: 1rem; letter-spacing: -0.01em; }
+.brand-sub { color: var(--qlux-on-primary-container); opacity: 0.8; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
 
 .nav { background: transparent; padding: 8px 12px; }
 .nav ion-item {
@@ -25,11 +24,11 @@
   border-radius: 12px;
   transition: background 0.15s ease;
 }
-.nav ion-item:hover { --background: rgba(255, 255, 255, 0.07); --color: #fff; }
+.nav ion-item:hover { --background: var(--qlux-primary); --color: #fff; }
 .nav ion-item.active {
-  --background: rgba(245, 166, 35, 0.16);
-  --color: #ffc968;
-  box-shadow: inset 3px 0 0 #f5a623;
+  --background: var(--qlux-primary);
+  --color: var(--qlux-amber);
+  box-shadow: none;
 }
 
 .user-box {

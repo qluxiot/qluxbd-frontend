@@ -6,35 +6,32 @@
       <ion-button (click)="exportXlsx()">Export Excel</ion-button>
       <ion-button (click)="openProject()">Add project</ion-button>
     </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [(ngModel)]="view"
+  </ion-toolbar></ion-header
+>
+<ion-content class="ion-padding">
+  <div class="filters-bar">
+    <ion-segment [(ngModel)]="view" class="view-seg"
       ><ion-segment-button value="table">Table</ion-segment-button
       ><ion-segment-button value="board">Board</ion-segment-button></ion-segment
     >
-  </ion-toolbar>
-  <ion-toolbar
-    ><ion-searchbar
-      placeholder="Search projects"
+    <ion-searchbar
+      class="search-inp"
+      placeholder="Search projects..."
       [(ngModel)]="search"
       (ionInput)="load()"
       [debounce]="300"
-    ></ion-searchbar
-  ></ion-toolbar>
-  <ion-toolbar>
-    <ion-select label="Stage" [(ngModel)]="stageFilter" (ionChange)="load()" class="flt">
+    ></ion-searchbar>
+    <ion-select label="Stage" labelPlacement="stacked" fill="outline" [(ngModel)]="stageFilter" (ionChange)="load()" class="flt">
       <ion-select-option value="">All stages</ion-select-option>
       @for (s of stages; track s.name) { <ion-select-option [value]="s.name">{{ s.name }}</ion-select-option> }
     </ion-select>
     @if (auth.isAdmin()) {
-    <ion-select label="Owner" [(ngModel)]="ownerFilter" (ionChange)="load()" class="flt">
+    <ion-select label="Owner" labelPlacement="stacked" fill="outline" [(ngModel)]="ownerFilter" (ionChange)="load()" class="flt">
       <ion-select-option value="">All</ion-select-option>
       @for (u of users(); track u.id) { <ion-select-option [value]="u.id">{{ u.fullName }}</ion-select-option> }
     </ion-select>
     }
-  </ion-toolbar></ion-header
->
-<ion-content class="ion-padding">
+  </div>
   @if (view === 'table') {
   <div class="scroll">
     <table>
@@ -55,7 +52,7 @@
         <td>{{ p.customer?.companyName }}</td>
         <td>{{ p.owner?.fullName }}</td>
         <td><span class="badge" [class]="'badge ' + stageClass(p.stage)">{{ p.stage }}</span></td>
-        <td>
+        <td class="prog">
           <span class="bar"><span [style.width.%]="p.progressPercentage"></span></span>{{ p.progressPercentage }}%
         </td>
         <td>{{ fmt(p.projectValue) }}</td>
@@ -72,7 +69,17 @@
       @for (p of byStage(s.name); track p.id) {
       <ion-card button (click)="openProject(p)"
         ><ion-card-content>
-          <b>{{ p.projectName }}</b><br />{{ p.customer?.companyName }}<br />{{ fmt(p.projectValue) }}
+          <div style="font-size: 0.72rem; font-weight: 700; color: var(--qlux-muted); margin-bottom: 4px;">
+            {{ p.projectCode }}
+          </div>
+          <div style="font-weight: 700; color: var(--qlux-text); margin-bottom: 4px;">{{ p.projectName }}</div>
+          <div style="font-size: 0.8rem; color: var(--qlux-muted); margin-bottom: 8px;">
+            {{ p.customer?.companyName }}
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 600;">
+            <span>{{ fmt(p.projectValue) }}</span>
+            <span class="badge" [class]="'badge ' + stageClass(p.stage)">{{ p.progressPercentage }}%</span>
+          </div>
         </ion-card-content></ion-card
       >
       }
