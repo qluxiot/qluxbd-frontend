@@ -1,0 +1,50 @@
+<ion-split-pane contentId="main">
+  <ion-menu contentId="main" class="side">
+    <ion-content class="side-content">
+      <div class="brand">
+        <div class="logo">Q</div>
+        <div>
+          <div class="brand-name">Qlux Group</div>
+          <div class="brand-sub">BD Pipeline Portal</div>
+        </div>
+      </div>
+
+      <ion-list lines="none" class="nav">
+        <ion-menu-toggle [autoHide]="false">
+          @for (item of navItems(); track item.route) {
+            <ion-item
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              button
+              detail="false"
+              (click)="item.badge ? refreshUnread() : null"
+            >
+              <ion-label>{{ item.label }}</ion-label>
+              @if (item.badge && unreadCount() > 0) {
+                <ion-badge slot="end" color="danger">{{ unreadCount() }}</ion-badge>
+              }
+            </ion-item>
+          }
+        </ion-menu-toggle>
+      </ion-list>
+
+      <div class="user-box">
+        <div class="avatar">{{ (auth.user()?.fullName || '?').charAt(0).toUpperCase() }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ auth.user()?.fullName }}</div>
+          <div class="user-role">{{ auth.isAdmin() ? 'Super Admin' : auth.user()?.role === 'IOT' ? 'IOT Team' : 'BD Executive' }}</div>
+        </div>
+        <button type="button" class="logout" (click)="auth.logout()">Logout</button>
+        <a
+          class="dev-credit"
+          href="https://wa.me/601125486248"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Developed by &lt;/&gt; Triple47 Developer
+        </a>
+      </div>
+    </ion-content>
+  </ion-menu>
+  <ion-router-outlet id="main"></ion-router-outlet>
+</ion-split-pane>
