@@ -1,0 +1,128 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button />
+    </ion-buttons>
+    <ion-title>IOT Simulations</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" sizeMd="6">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-subtitle>My Profile Progress</ion-card-subtitle>
+            <ion-card-title>{{ auth.user()?.fullName }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div style="display: flex; gap: 24px; align-items: center;">
+              <div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--ion-color-success);">
+                  {{ stats().completedCount }}
+                </div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Completed</div>
+              </div>
+              <div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--ion-color-warning);">
+                  {{ stats().pendingCount }}
+                </div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Pending</div>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-searchbar
+    [(ngModel)]="search"
+    (ionInput)="load()"
+    placeholder="Search by project or customer name..."
+    debounce="300"
+  />
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner />
+    </div>
+  } @else if (projects().length === 0) {
+    <ion-card>
+      <ion-card-content class="ion-text-center">
+        No projects with simulations found.
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    @for (p of projects(); track p.id) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-subtitle>
+            {{ p.customer?.companyName || 'Customer' }} · {{ p.projectCode }} · BD: <strong>{{ p.owner?.fullName || 'Unknown' }}</strong>
+          </ion-card-subtitle>
+          <ion-card-title>{{ p.projectName }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list lines="full">
+            @for (sim of p.simulations || []; track sim.id) {
+              <ion-item>
+                <ion-label>
+                  <h3>{{ sim.title }}</h3>
+                  <p>
+                    @if (sim.status === 'INCOMPLETE') {
+                      Available to claim
+                    } @else if (sim.status === 'PENDING') {
+                      Taken by: <strong>{{ sim.assignedTo?.fullName || 'IOT Member' }}</strong>
+                    } @else {
+                      Completed by: <strong>{{ sim.assignedTo?.fullName || 'IOT Member' }}</strong>
+                    }
+                  </p>
+                  @if (sim.drawingFileName) {
+                    <p style="margin-top: 4px;">
+                      Drawing:
+                      <a href="javascript:void(0)" (click)="downloadDrawing(sim.id, sim.drawingFileName!)">
+                        {{ sim.drawingFileName }} (Download)
+                      </a>
+                      @if (sim.drawingDescription) {
+                        <span> — {{ sim.drawingDescription }}</span>
+                      }
+                    </p>
+                  }
+                  @if ((sim.reports?.length || 0) > 0) {
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                      @for (rep of sim.reports || []; track rep.id) {
+                        <ion-button size="small" fill="outline" color="success" (click)="downloadReport(rep.id, rep.fileName)">
+                          {{ rep.label }}@if (rep.description) { — {{ rep.description }} }
+                        </ion-button>
+                      }
+                    </div>
+                  }
+                </ion-label>
+
+                <ion-badge
+                  slot="end"
+                  [color]="sim.status === 'COMPLETED' ? 'success' : sim.status === 'PENDING' ? 'warning' : 'medium'"
+                  style="margin-right: 8px;"
+                >
+                  {{ sim.status }}
+                </ion-badge>
+
+                @if (sim.status === 'INCOMPLETE') {
+                  <ion-button slot="end" size="small" (click)="claim(sim.id)">Select</ion-button>
+                } @else if (sim.status === 'PENDING' && (isMine(sim.assignedToId) || auth.isAdmin())) {
+                  <input type="file" accept="application/pdf" #pdfComplete hidden (change)="complete(sim.id, $event)" />
+                  <ion-button slot="end" size="small" color="success" (click)="pdfComplete.click()">Complete (PDF)</ion-button>
+                  <ion-button slot="end" size="small" color="medium" fill="outline" (click)="cancel(sim.id)">Cancel</ion-button>
+                } @else if (sim.status === 'COMPLETED' && (isMine(sim.assignedToId) || auth.isAdmin())) {
+                  <input type="file" accept="application/pdf" #pdfRevise hidden (change)="revise(sim.id, $event)" />
+                  <ion-button slot="end" size="small" color="tertiary" fill="outline" (click)="pdfRevise.click()">Revise (PDF)</ion-button>
+                }
+              </ion-item>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+</ion-content>

@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button />
+    </ion-buttons>
+    <ion-title>Notifications</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="markAllRead()">Mark All Read</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (loading()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (items().length === 0) {
+    <ion-card>
+      <ion-card-content class="ion-text-center">
+        No notifications yet.
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-list lines="full">
+      @for (n of items(); track n.id) {
+        <ion-item button (click)="markRead(n)" [style.opacity]="n.isRead ? '0.65' : '1'">
+          <ion-label>
+            <h3>{{ n.title }}</h3>
+            <p>{{ n.message }}</p>
+            <p style="font-size: 11px; color: var(--ion-color-medium);">{{ n.createdAt | date: 'medium' }}</p>
+          </ion-label>
+          @if (!n.isRead) {
+            <ion-badge slot="end" color="primary">NEW</ion-badge>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

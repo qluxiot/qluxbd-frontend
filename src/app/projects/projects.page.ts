@@ -41,6 +41,7 @@ const blank = () => ({
   startDate: '',
   estimatedCompletionDate: '',
   nextFollowUpDate: '',
+  simulationCount: 0,
   stage: STAGES[0].name,
   progressPercentage: STAGES[0].progress,
   lostReason: '',
@@ -138,6 +139,7 @@ export class ProjectsPage {
           startDate: p.startDate?.slice(0, 10) ?? '',
           estimatedCompletionDate: p.estimatedCompletionDate?.slice(0, 10) ?? '',
           nextFollowUpDate: p.nextFollowUpDate?.slice(0, 10) ?? '',
+          simulationCount: p.simulations?.length ?? 0,
           stage: p.stage,
           progressPercentage: p.progressPercentage,
           lostReason: p.lostReason ?? '',
@@ -179,10 +181,23 @@ export class ProjectsPage {
     if (f.startDate) body['startDate'] = f.startDate;
     if (f.estimatedCompletionDate) body['estimatedCompletionDate'] = f.estimatedCompletionDate;
     if (f.nextFollowUpDate) body['nextFollowUpDate'] = f.nextFollowUpDate;
+    body['simulationCount'] = Number(f.simulationCount) || 0;
+    if (!this.editId && this.simDrafts.length > 0) {
+      body['simulationTitles'] = this.simDrafts.map((d) => d.title);
+    }
     if (f.stage === 'Closed Lost') body['lostReason'] = f.lostReason;
     const req = this.editId ? this.api.updateProject(this.editId, body) : this.api.createProject(body);
     req.subscribe({
-      next: () => {
+      next: (created) => {
+        if (!this.editId && created?.simulations?.length) {
+          this.simDrafts.forEach((d, idx) => {
+            const sim = created.simulations?.[idx];
+            if (d.file && sim) {
+              this.api.uploadDrawing(sim.id, d.file).subscribe();
+            }
+          });
+        }
+        this.simDrafts = [];
         this.open.set(false);
         this.load();
       },
@@ -215,5 +230,55 @@ export class ProjectsPage {
       a.click();
       URL.revokeObjectURL(a.href);
     });
+  }
+  simDrafts: { title: string; file: File | null }[] = [];
+
+  onSimCountChange(): void {
+    const count = Math.max(0, Math.min(200, Number(this.form.simulationCount) || 0));
+    while (this.simDrafts.length < count) {
+      this.simDrafts.push({ title: `Simulation ${this.simDrafts.length + 1}`, file: null });
+    }
+    if (this.simDrafts.length > count) {
+      this.simDrafts.length = count;
+    }
+  }
+
+  onDraftFile(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (this.simDrafts[index]) {
+      this.simDrafts[index].file = file;
+    }
+  }
+
+  currentProject() {
+    return this.projects().find((r) => r.id === this.editId);
+  }
+
+  uploadDrawing(simId: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const description = window.prompt('Short description for this file (optional):') ?? undefined;
+    this.api.uploadDrawing(simId, file, description).subscribe({
+      next: () => this.load(),
+    });
+  }
+
+  downloadDrawing(simId: string, fileName: string): void {
+    this.api.downloadDrawing(simId).subscribe((blob) => this.saveBlob(blob, fileName));
+  }
+
+  downloadReport(reportId: string, fileName: string): void {
+    this.api.downloadReport(reportId).subscribe((blob) => this.saveBlob(blob, fileName));
+  }
+
+  private saveBlob(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 }

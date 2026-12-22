@@ -75,5 +75,41 @@
       }
     </table>
   </div>
+  }
+  @if (d.iotSummary) {
+  <h3>IOT Simulations Progress</h3>
+  <div class="kpis">
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Total Simulations</ion-card-subtitle><ion-card-title>{{ d.iotSummary.total }}</ion-card-title></ion-card-header>
+    </ion-card>
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Incomplete</ion-card-subtitle><ion-card-title>{{ d.iotSummary.incomplete }}</ion-card-title></ion-card-header>
+    </ion-card>
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Pending</ion-card-subtitle><ion-card-title>{{ d.iotSummary.pending }}</ion-card-title></ion-card-header>
+    </ion-card>
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Completed</ion-card-subtitle><ion-card-title>{{ d.iotSummary.completed }}</ion-card-title></ion-card-header>
+    </ion-card>
+  </div>
+  }
+  @if (d.iotLeaderboard) {
+  <h3>IOT Team Progress</h3>
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>Pending</th>
+        <th>Completed</th>
+      </tr>
+      @for (r of d.iotLeaderboard; track r.userId) {
+      <tr>
+        <td>{{ r.fullName }}</td>
+        <td>{{ r.pendingCount }}</td>
+        <td>{{ r.completedCount }}</td>
+      </tr>
+      }
+    </table>
+  </div>
   } }
 </ion-content>

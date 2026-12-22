@@ -154,6 +154,31 @@
           ></ion-input
         ></ion-item>
         <ion-item
+          ><ion-input
+            label="Simulations Count"
+            labelPlacement="stacked"
+            type="number"
+            min="0"
+            [(ngModel)]="form.simulationCount"
+            (ionInput)="onSimCountChange()"
+          ></ion-input
+        ></ion-item>
+        @if (!editId && simDrafts.length > 0) {
+          @for (d of simDrafts; track $index) {
+            <ion-item>
+              <ion-input
+                [label]="'Simulation ' + ($index + 1) + ' Title'"
+                labelPlacement="stacked"
+                [(ngModel)]="d.title"
+              ></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label position="stacked">Simulation {{ $index + 1 }} File</ion-label>
+              <input type="file" (change)="onDraftFile($index, $event)" style="padding: 8px 0;" />
+            </ion-item>
+          }
+        }
+        <ion-item
           ><ion-select label="Stage" [(ngModel)]="form.stage" (ionChange)="onStage()">
             @for (s of stages; track s.name) { <ion-select-option [value]="s.name">{{ s.name }}</ion-select-option> }
           </ion-select></ion-item
@@ -176,6 +201,47 @@
         <ion-button expand="block" (click)="save()">Save</ion-button>
         @if (editId) {
         <ion-button expand="block" color="danger" fill="outline" (click)="remove()">Delete</ion-button>
+        @if (currentProject(); as p) {
+          @if ((p.simulations?.length || 0) > 0) {
+          <h3>Simulations &amp; Files</h3>
+          <ion-list lines="full">
+            @for (sim of p.simulations || []; track sim.id) {
+              <ion-item>
+                <ion-label>
+                  <h4>{{ sim.title }} ({{ sim.status }})</h4>
+                  @if (sim.assignedTo) {
+                    <p>IOT: {{ sim.assignedTo.fullName }}</p>
+                  }
+                  <p>
+                    Drawing:
+                    @if (sim.drawingFileName) {
+                      <a href="javascript:void(0)" (click)="downloadDrawing(sim.id, sim.drawingFileName!)">{{ sim.drawingFileName }}</a>
+                      @if (sim.drawingDescription) {
+                        <span> — {{ sim.drawingDescription }}</span>
+                      }
+                    } @else {
+                      None uploaded
+                    }
+                  </p>
+                  @if ((sim.reports?.length || 0) > 0) {
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                      @for (rep of sim.reports || []; track rep.id) {
+                        <ion-button size="small" fill="outline" color="success" (click)="downloadReport(rep.id, rep.fileName)">
+                          {{ rep.label }} (PDF)@if (rep.description) { — {{ rep.description }} }
+                        </ion-button>
+                      }
+                    </div>
+                  }
+                </ion-label>
+                <input type="file" #drawInput hidden (change)="uploadDrawing(sim.id, $event)" />
+                <ion-button slot="end" size="small" fill="outline" (click)="drawInput.click()">
+                  {{ sim.drawingFileName ? 'Replace File' : 'Upload File' }}
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+          }
+        }
         <h3>Activity timeline</h3>
         <ion-item
           ><ion-input label="Add remark" labelPlacement="floating" [(ngModel)]="remark"></ion-input>

@@ -1,11 +1,27 @@
-export type Role = 'BD' | 'SUPER_ADMIN';
+export type Role = 'BD' | 'IOT' | 'SUPER_ADMIN';
 export interface User {
   id: string;
   fullName: string;
   email: string;
   role: Role;
   isActive?: boolean;
+  avatarUrl?: string | null;
   createdAt?: string;
+}
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  sender?: { id: string; fullName: string; role: Role; avatarUrl?: string | null };
+  content: string;
+  createdAt: string;
+}
+export interface AppNotification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
 export interface Pic {
   id?: string;
@@ -26,6 +42,59 @@ export interface Customer {
   pics: Pic[];
   projectCount?: number;
   totalValue?: number;
+}
+export type SimulationStatus = 'INCOMPLETE' | 'PENDING' | 'COMPLETED';
+export interface SimulationReport {
+  id: string;
+  simulationId: string;
+  version: number;
+  label: string;
+  fileName: string;
+  description?: string | null;
+  createdAt: string;
+}
+export interface ProjectSimulation {
+  id: string;
+  projectId: string;
+  simulationNumber: number;
+  title: string;
+  status: SimulationStatus;
+  assignedToId?: string | null;
+  assignedTo?: { id: string; fullName: string } | null;
+  claimedAt?: string | null;
+  completedAt?: string | null;
+  drawingFileName?: string | null;
+  drawingDescription?: string | null;
+  reports?: SimulationReport[];
+}
+export interface IotSimulationRecord {
+  id: string;
+  title: string;
+  status: SimulationStatus;
+  claimedAt?: string | null;
+  completedAt?: string | null;
+  projectName: string;
+  projectCode: string;
+  customerName: string;
+  bdName: string;
+}
+export interface IotProfileStats {
+  completedCount: number;
+  pendingCount: number;
+  completedSimulations?: IotSimulationRecord[];
+  pendingSimulations?: IotSimulationRecord[];
+}
+export interface IotSummary {
+  total: number;
+  incomplete: number;
+  pending: number;
+  completed: number;
+}
+export interface IotLeaderRow {
+  userId: string;
+  fullName: string;
+  pendingCount: number;
+  completedCount: number;
 }
 export interface Activity {
   id: string;
@@ -56,6 +125,7 @@ export interface Project {
   createdAt?: string;
   updatedAt?: string;
   activities?: Activity[];
+  simulations?: ProjectSimulation[];
 }
 export interface LeaderRow {
   userId: string;
@@ -73,6 +143,8 @@ export interface DashboardSummary {
   followUpsDue: number;
   followUps: Project[];
   leaderboard?: LeaderRow[];
+  iotSummary?: IotSummary;
+  iotLeaderboard?: IotLeaderRow[];
 }
 export const STAGES: { name: string; progress: number }[] = [
   { name: 'Lead / Inquiry', progress: 10 },

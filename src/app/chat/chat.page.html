@@ -1,0 +1,119 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button />
+    </ion-buttons>
+    <ion-title>
+      @if (selectedUser()) {
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <ion-avatar style="width: 30px; height: 30px; background: var(--ion-color-primary); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px;">
+            @if (selectedUser()!.avatarUrl) {
+              <img [src]="selectedUser()!.avatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+            } @else {
+              <span>{{ (selectedUser()!.fullName || '?').charAt(0).toUpperCase() }}</span>
+            }
+          </ion-avatar>
+          <span>{{ selectedUser()!.fullName }}</span>
+          <ion-badge [color]="selectedUser()!.role === 'IOT' ? 'tertiary' : selectedUser()!.role === 'SUPER_ADMIN' ? 'danger' : 'primary'">
+            {{ selectedUser()!.role }}
+          </ion-badge>
+        </div>
+      } @else {
+        Team Chat
+      }
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div style="display: flex; gap: 16px; height: 100%; flex-wrap: wrap;">
+    <div style="width: 260px; flex-shrink: 0; border-right: 1px solid rgba(148,163,184,0.2); padding-right: 12px;">
+      <ion-list lines="full">
+        @for (u of users(); track u.id) {
+          <ion-item
+            button
+            [color]="selectedUser()?.id === u.id ? 'primary' : ''"
+            (click)="selectUser(u)"
+          >
+            <ion-avatar slot="start" style="width: 36px; height: 36px; background: var(--ion-color-medium); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px;">
+              @if (u.avatarUrl) {
+                <img [src]="u.avatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+              } @else {
+                <span>{{ (u.fullName || '?').charAt(0).toUpperCase() }}</span>
+              }
+            </ion-avatar>
+            <ion-label>
+              <h3 style="font-weight: 600;">{{ u.fullName }}</h3>
+              <p style="font-size: 12px;">{{ u.role === 'IOT' ? 'IOT Team' : u.role === 'SUPER_ADMIN' ? 'Admin' : 'BD Team' }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="u.role === 'IOT' ? 'tertiary' : u.role === 'SUPER_ADMIN' ? 'danger' : 'medium'">
+              {{ u.role }}
+            </ion-badge>
+          </ion-item>
+        }
+      </ion-list>
+    </div>
+
+    <div style="flex: 1; min-width: 260px;">
+      @if (!selectedUser()) {
+        <ion-card>
+          <ion-card-content class="ion-text-center">
+            Select a BD or IOT team member to start chatting.
+          </ion-card-content>
+        </ion-card>
+      } @else if (loading()) {
+        <div class="ion-text-center ion-padding"><ion-spinner /></div>
+      } @else if (messages().length === 0) {
+        <ion-card>
+          <ion-card-content class="ion-text-center">
+            No messages with {{ selectedUser()!.fullName }} yet. Say hello!
+          </ion-card-content>
+        </ion-card>
+      } @else {
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          @for (m of messages(); track m.id) {
+            <div
+              [style.align-self]="isMe(m.senderId) ? 'flex-end' : 'flex-start'"
+              style="display: flex; gap: 10px; max-width: 78%; align-items: flex-end;"
+            >
+              @if (!isMe(m.senderId)) {
+                <ion-avatar style="width: 30px; height: 30px; flex-shrink: 0; background: var(--ion-color-medium); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px;">
+                  @if (m.sender?.avatarUrl) {
+                    <img [src]="m.sender!.avatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                  } @else {
+                    <span>{{ (m.sender?.fullName || '?').charAt(0).toUpperCase() }}</span>
+                  }
+                </ion-avatar>
+              }
+              <div style="padding: 10px 14px; border-radius: 12px; background: var(--ion-card-background, #1e293b); border: 1px solid rgba(148,163,184,0.2);">
+                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px;">
+                  <strong>{{ m.sender?.fullName || 'User' }}</strong>
+                  <ion-badge [color]="m.sender?.role === 'IOT' ? 'tertiary' : m.sender?.role === 'SUPER_ADMIN' ? 'danger' : 'primary'" style="font-size: 10px;">
+                    {{ m.sender?.role || 'TEAM' }}
+                  </ion-badge>
+                  <span style="color: var(--ion-color-medium);">{{ m.createdAt | date: 'shortTime' }}</span>
+                </div>
+                <div style="white-space: pre-wrap; font-size: 14px;">{{ m.content }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="ion-padding-horizontal">
+    <div style="display: flex; gap: 8px; align-items: center; width: 100%;">
+      <ion-input
+        [(ngModel)]="draft"
+        [disabled]="!selectedUser()"
+        [placeholder]="selectedUser() ? 'Message ' + selectedUser()!.fullName + '...' : 'Select a user first...'"
+        (keyup.enter)="send()"
+        style="flex: 1;"
+      />
+      <ion-button [disabled]="!selectedUser() || sending() || !draft.trim()" (click)="send()">Send</ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

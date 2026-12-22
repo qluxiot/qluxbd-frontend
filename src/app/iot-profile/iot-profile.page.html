@@ -1,0 +1,165 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button />
+    </ion-buttons>
+    <ion-title>My IOT Profile</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="settingsOpen.set(true)">Settings</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" sizeMd="6">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-subtitle>Customize Profile</ion-card-subtitle>
+            <ion-card-title>{{ auth.user()?.fullName }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+              <ion-avatar style="width: 64px; height: 64px; background: var(--ion-color-primary); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 24px;">
+                @if (avatarUrl) {
+                  <img [src]="avatarUrl" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                } @else {
+                  <span>{{ (auth.user()?.fullName || '?').charAt(0).toUpperCase() }}</span>
+                }
+              </ion-avatar>
+              <div>
+                <input type="file" accept="image/*" #fileInput hidden (change)="onAvatarSelected($event)" />
+                <ion-button size="small" fill="outline" (click)="fileInput.click()">Change Photo</ion-button>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="6">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-subtitle>Simulation Summary</ion-card-subtitle>
+            <ion-card-title>My Record</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div style="display: flex; gap: 32px; align-items: center; padding: 12px 0;">
+              <div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--ion-color-success);">
+                  {{ stats().completedCount }}
+                </div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Completed Simulations</div>
+              </div>
+              <div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--ion-color-warning);">
+                  {{ stats().pendingCount }}
+                </div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Pending Simulations</div>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Done</ion-card-subtitle>
+        <ion-card-title>Completed Simulations ({{ stats().completedSimulations?.length || 0 }})</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if ((stats().completedSimulations?.length || 0) === 0) {
+          <p style="color: var(--ion-color-medium);">No completed simulations yet.</p>
+        } @else {
+          <ion-list lines="full">
+            @for (s of stats().completedSimulations || []; track s.id) {
+              <ion-item>
+                <ion-label>
+                  <h3>{{ s.projectName }} — {{ s.title }}</h3>
+                  <p>Customer: {{ s.customerName }} · BD: <strong>{{ s.bdName }}</strong></p>
+                  @if (s.completedAt) {
+                    <p>Completed: {{ s.completedAt | date: 'mediumDate' }}</p>
+                  }
+                </ion-label>
+                <ion-badge slot="end" color="success">COMPLETED</ion-badge>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>In Progress</ion-card-subtitle>
+        <ion-card-title>Pending Simulations ({{ stats().pendingSimulations?.length || 0 }})</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if ((stats().pendingSimulations?.length || 0) === 0) {
+          <p style="color: var(--ion-color-medium);">No pending simulations.</p>
+        } @else {
+          <ion-list lines="full">
+            @for (s of stats().pendingSimulations || []; track s.id) {
+              <ion-item>
+                <ion-label>
+                  <h3>{{ s.projectName }} — {{ s.title }}</h3>
+                  <p>Customer: {{ s.customerName }} · BD: <strong>{{ s.bdName }}</strong></p>
+                </ion-label>
+                <ion-badge slot="end" color="warning">PENDING</ion-badge>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <ion-modal [isOpen]="settingsOpen()" (didDismiss)="settingsOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Account Settings</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="settingsOpen.set(false)">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input label="Full Name" labelPlacement="stacked" [(ngModel)]="fullName" />
+        </ion-item>
+        <ion-item>
+          <ion-input label="Username / Email" labelPlacement="stacked" [(ngModel)]="email" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Current Password (required to change password)"
+            labelPlacement="stacked"
+            type="password"
+            placeholder="Enter current password"
+            [(ngModel)]="currentPassword"
+          />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="New Password (optional)"
+            labelPlacement="stacked"
+            type="password"
+            placeholder="Min 8 characters"
+            [(ngModel)]="password"
+          />
+        </ion-item>
+        <div class="ion-padding-top">
+          <ion-button expand="block" [disabled]="saving()" (click)="saveSettings()">
+            {{ saving() ? 'Saving...' : 'Save Settings' }}
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
