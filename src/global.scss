@@ -450,3 +450,38 @@ ion-menu {
   --background: var(--qlux-navy-900);
   --width: 250px;
 }
+
+/* Professional UI polish for IOT, Profile, Chat, and Notifications */
+ion-card {
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+ion-card-header {
+  padding-bottom: 8px;
+}
+
+ion-card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+ion-badge {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+ion-button {
+  --border-radius: 10px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+ion-searchbar {
+  --border-radius: 12px;
+  padding-inline: 0;
+}

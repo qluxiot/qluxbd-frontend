@@ -16,6 +16,7 @@ export const routes: Routes = [
       { path: 'iot-profile', canActivate: [roleGuard('IOT')], loadComponent: () => import('./features/iot/iot-profile/iot-profile.page').then((m) => m.IotProfilePage) },
       { path: 'chat', loadComponent: () => import('./features/shared/chat/chat.page').then((m) => m.ChatPage) },
       { path: 'notifications', loadComponent: () => import('./features/shared/notifications/notifications.page').then((m) => m.NotificationsPage) },
+      { path: 'minutes', loadComponent: () => import('./features/shared/minutes/minutes.page').then((m) => m.MinutesPage) },
       {
         path: 'team',
         canActivate: [roleGuard('SUPER_ADMIN')],

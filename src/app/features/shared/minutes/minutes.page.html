@@ -1,0 +1,108 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button />
+    </ion-buttons>
+    <ion-title>Minute Meeting</ion-title>
+    <ion-buttons slot="end">
+      @if (selectedTeam === 'BD' && canAddBd()) {
+        <ion-button (click)="bdModalOpen.set(true)">New Minute Meeting</ion-button>
+      }
+      @if (selectedTeam === 'IOT' && canAddIot()) {
+        <ion-button (click)="iotModalOpen.set(true)">Upload New Minute Meeting</ion-button>
+      }
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-item style="max-width: 320px; margin-bottom: 12px;">
+    <ion-select label="View Team" [(ngModel)]="selectedTeam" (ionChange)="load()">
+      <ion-select-option value="BD">BD Team</ion-select-option>
+      <ion-select-option value="IOT">IOT Team</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (items().length === 0) {
+    <ion-card>
+      <ion-card-content class="ion-text-center">
+        No minute meetings for {{ selectedTeam }} team yet.
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    @for (m of items(); track m.id) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-subtitle>
+            {{ m.team }} Team · By {{ m.createdBy?.fullName || 'Team' }} · {{ m.createdAt | date: 'mediumDate' }}
+          </ion-card-subtitle>
+          <ion-card-title>{{ m.agenda }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (m.team === 'BD') {
+            @if (m.meetingDate) { <p><strong>Date:</strong> {{ m.meetingDate }}</p> }
+            @if (m.venue) { <p><strong>Venue:</strong> {{ m.venue }}</p> }
+            @if (m.discussions) { <p><strong>Discussions:</strong> {{ m.discussions }}</p> }
+            @if (m.action) { <p><strong>Action:</strong> {{ m.action }}</p> }
+          } @else {
+            <ion-button size="small" fill="outline" color="success" (click)="download(m)">
+              Download PDF ({{ m.fileName }})
+            </ion-button>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+
+  <ion-modal [isOpen]="bdModalOpen()" (didDismiss)="bdModalOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>New BD Minute Meeting</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="bdModalOpen.set(false)">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item><ion-input label="Agenda" labelPlacement="stacked" [(ngModel)]="bdForm.agenda" /></ion-item>
+        <ion-item><ion-input label="Date" labelPlacement="stacked" type="date" [(ngModel)]="bdForm.meetingDate" /></ion-item>
+        <ion-item><ion-input label="Venue" labelPlacement="stacked" [(ngModel)]="bdForm.venue" /></ion-item>
+        <ion-item><ion-textarea label="Discussions" labelPlacement="stacked" rows="3" [(ngModel)]="bdForm.discussions" /></ion-item>
+        <ion-item><ion-textarea label="Action" labelPlacement="stacked" rows="3" [(ngModel)]="bdForm.action" /></ion-item>
+        <div class="ion-padding-top">
+          <ion-button expand="block" [disabled]="saving()" (click)="saveBd()">
+            {{ saving() ? 'Saving...' : 'Save Minute Meeting' }}
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal [isOpen]="iotModalOpen()" (didDismiss)="iotModalOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Upload IOT Minute Meeting</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="iotModalOpen.set(false)">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item><ion-input label="Agenda (Title)" labelPlacement="stacked" [(ngModel)]="iotForm.agenda" /></ion-item>
+        <ion-item>
+          <ion-label position="stacked">PDF File</ion-label>
+          <input type="file" accept="application/pdf" (change)="onIotFile($event)" style="padding: 8px 0;" />
+        </ion-item>
+        <div class="ion-padding-top">
+          <ion-button expand="block" [disabled]="saving()" (click)="saveIot()">
+            {{ saving() ? 'Uploading...' : 'Upload Minute Meeting' }}
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

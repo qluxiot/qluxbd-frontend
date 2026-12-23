@@ -56,7 +56,10 @@
     </ion-card>
   } @else {
     @for (p of projects(); track p.id) {
-      <ion-card>
+      <ion-card
+        [id]="'iot-project-' + p.id"
+        [style.border]="highlightedProjectId() === '' + p.id ? '2px solid var(--ion-color-primary)' : ''"
+      >
         <ion-card-header>
           <ion-card-subtitle>
             {{ p.customer?.companyName || 'Customer' }} · {{ p.projectCode }} · BD: <strong>{{ p.owner?.fullName || 'Unknown' }}</strong>

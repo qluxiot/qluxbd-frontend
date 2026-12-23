@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   IonBadge,
   IonButton,
@@ -44,6 +45,7 @@ import type { AppNotification } from '../../../core/models';
 })
 export class NotificationsPage {
   private notificationsApi = inject(NotificationsApi);
+  private router = inject(Router);
 
   items = signal<AppNotification[]>([]);
   loading = signal(false);
@@ -64,12 +66,17 @@ export class NotificationsPage {
   }
 
   markRead(n: AppNotification): void {
-    if (n.isRead) return;
-    this.notificationsApi.markNotificationRead(n.id).subscribe({
-      next: () => {
-        this.items.update((list) => list.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
-      },
-    });
+    if (!n.isRead) {
+      this.notificationsApi.markNotificationRead(n.id).subscribe({
+        next: () => {
+          this.items.update((list) => list.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
+        },
+      });
+    }
+    const projectId = (n as AppNotification & { projectId?: string | number | null }).projectId;
+    if (projectId) {
+      this.router.navigate(['/iot'], { queryParams: { projectId } });
+    }
   }
 
   markAllRead(): void {

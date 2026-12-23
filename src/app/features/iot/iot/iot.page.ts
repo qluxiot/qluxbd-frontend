@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   IonBadge,
   IonButton,
@@ -63,14 +64,18 @@ import type { IotProfileStats, Project } from '../../../core/models';
 export class IotPage {
   private simulationsApi = inject(SimulationsApi);
   private toast = inject(ToastController);
+  private route = inject(ActivatedRoute);
   auth = inject(AuthService);
 
   projects = signal<Project[]>([]);
   stats = signal<IotProfileStats>({ completedCount: 0, pendingCount: 0 });
+  highlightedProjectId = signal<string | null>(null);
   search = '';
   loading = signal(false);
 
   ionViewWillEnter(): void {
+    const pid = this.route.snapshot.queryParamMap.get('projectId');
+    this.highlightedProjectId.set(pid);
     this.load();
   }
 
@@ -80,6 +85,12 @@ export class IotPage {
       next: (list) => {
         this.projects.set(list);
         this.loading.set(false);
+        const pid = this.highlightedProjectId();
+        if (pid) {
+          setTimeout(() => {
+            document.getElementById(`iot-project-${pid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 150);
+        }
       },
       error: () => this.loading.set(false),
     });
