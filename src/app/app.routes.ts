@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: 'chat', loadComponent: () => import('./features/shared/chat/chat.page').then((m) => m.ChatPage) },
       { path: 'notifications', loadComponent: () => import('./features/shared/notifications/notifications.page').then((m) => m.NotificationsPage) },
       { path: 'minutes', loadComponent: () => import('./features/shared/minutes/minutes.page').then((m) => m.MinutesPage) },
+      { path: 'bd-profile', canActivate: [roleGuard('BD', 'SUPER_ADMIN')], loadComponent: () => import('./features/bd/bd-profile/bd-profile.page').then((m) => m.BdProfilePage) },
       {
         path: 'team',
         canActivate: [roleGuard('SUPER_ADMIN')],

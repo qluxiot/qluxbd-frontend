@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  IonBadge,
   IonButton,
   IonButtons,
   IonCard,
@@ -35,7 +34,6 @@ import { AuthService } from '../../../core/auth.service';
   imports: [
     CommonModule,
     FormsModule,
-    IonBadge,
     IonButton,
     IonButtons,
     IonCard,
