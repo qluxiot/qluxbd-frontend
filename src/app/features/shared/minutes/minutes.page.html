@@ -6,7 +6,7 @@
     <ion-title>Minute Meeting</ion-title>
     <ion-buttons slot="end">
       @if (selectedTeam === 'BD' && canAddBd()) {
-        <ion-button (click)="bdModalOpen.set(true)">New Minute Meeting</ion-button>
+        <ion-button (click)="editBdId = ''; bdModalOpen.set(true)">New Minute Meeting</ion-button>
       }
       @if (selectedTeam === 'IOT' && canAddIot()) {
         <ion-button (click)="iotModalOpen.set(true)">Upload New Minute Meeting</ion-button>
@@ -16,15 +16,63 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-item style="max-width: 320px; margin-bottom: 12px;">
-    <ion-select label="View Team" [(ngModel)]="selectedTeam" (ionChange)="load()">
-      <ion-select-option value="BD">BD Team</ion-select-option>
-      <ion-select-option value="IOT">IOT Team</ion-select-option>
-    </ion-select>
-  </ion-item>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+    <ion-item style="width: 240px;">
+      <ion-select label="View Team" [(ngModel)]="selectedTeam" (ionChange)="load()">
+        <ion-select-option value="BD">BD Team</ion-select-option>
+        <ion-select-option value="IOT">IOT Team</ion-select-option>
+      </ion-select>
+    </ion-item>
+    @if (selectedTeam === 'BD') {
+      <ion-item style="min-width: 240px;">
+        <ion-select label="Company" [(ngModel)]="selectedCompanyId">
+          <ion-select-option value="">All Companies</ion-select-option>
+          @for (c of customers(); track c.id) {
+            <ion-select-option [value]="c.id">{{ c.companyName }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    }
+  </div>
 
   @if (loading()) {
     <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (selectedTeam === 'BD') {
+    @if (groupedBdMinutes().length === 0) {
+      <ion-card>
+        <ion-card-content class="ion-text-center">
+          No minute meetings for BD team yet.
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      @for (g of groupedBdMinutes(); track g.company) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ g.company }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @for (m of g.minutes; track m.id) {
+              <div style="padding: 10px 0; border-top: 1px solid rgba(148,163,184,0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="margin: 0 0 4px; font-weight: 600;">{{ m.agenda }}</h3>
+                  @if (canAddBd()) {
+                    <ion-button size="small" fill="clear" (click)="editBd(m)">Edit</ion-button>
+                  }
+                </div>
+                <p style="font-size: 12px; color: var(--ion-color-medium); margin: 0 0 6px;">
+                  By {{ m.createdBy?.fullName || 'Team' }} · {{ m.createdAt | date: 'mediumDate' }}
+                </p>
+                @if (m.customerType) { <p><strong>Customer Type:</strong> {{ m.customerType }}</p> }
+                @if (m.meetingDate) { <p><strong>Date:</strong> {{ m.meetingDate }}</p> }
+                @if (m.venue) { <p><strong>Venue:</strong> {{ m.venue }}</p> }
+                @if (m.discussions) { <p><strong>Discussions:</strong> {{ m.discussions }}</p> }
+                @if (m.action) { <p><strong>Action:</strong> {{ m.action }}</p> }
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+    }
   } @else if (items().length === 0) {
     <ion-card>
       <ion-card-content class="ion-text-center">
@@ -42,6 +90,8 @@
         </ion-card-header>
         <ion-card-content>
           @if (m.team === 'BD') {
+            @if (m.customerId) { <p><strong>Company:</strong> {{ companyName(m.customerId) }}</p> }
+            @if (m.customerType) { <p><strong>Customer Type:</strong> {{ m.customerType }}</p> }
             @if (m.meetingDate) { <p><strong>Date:</strong> {{ m.meetingDate }}</p> }
             @if (m.venue) { <p><strong>Venue:</strong> {{ m.venue }}</p> }
             @if (m.discussions) { <p><strong>Discussions:</strong> {{ m.discussions }}</p> }
@@ -68,6 +118,23 @@
       </ion-header>
       <ion-content class="ion-padding">
         <ion-item><ion-input label="Agenda" labelPlacement="stacked" [(ngModel)]="bdForm.agenda" /></ion-item>
+        <ion-item>
+          <ion-select label="Company" labelPlacement="stacked" [(ngModel)]="bdForm.customerId" (ionChange)="bdForm.customerType = ''; bdForm.picName = ''">
+            @for (c of customers(); track c.id) {
+              <ion-select-option [value]="c.id">{{ c.companyName }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item button [disabled]="!bdForm.customerId" (click)="customerPickerOpen.set(true)">
+          <ion-label>
+            <p>Customer</p>
+            @if (bdForm.picName) {
+              <h3>{{ bdForm.customerType }} · {{ bdForm.picName }}</h3>
+            } @else {
+              <h3 style="color: var(--ion-color-medium);">{{ bdForm.customerId ? 'Tap to select Department & PIC' : 'Select Company first' }}</h3>
+            }
+          </ion-label>
+        </ion-item>
         <ion-item><ion-input label="Date" labelPlacement="stacked" type="date" [(ngModel)]="bdForm.meetingDate" /></ion-item>
         <ion-item><ion-input label="Venue" labelPlacement="stacked" [(ngModel)]="bdForm.venue" /></ion-item>
         <ion-item><ion-textarea label="Discussions" labelPlacement="stacked" rows="3" [(ngModel)]="bdForm.discussions" /></ion-item>
@@ -77,6 +144,37 @@
             {{ saving() ? 'Saving...' : 'Save Minute Meeting' }}
           </ion-button>
         </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal [isOpen]="customerPickerOpen()" (didDismiss)="customerPickerOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Select Customer &amp; PIC</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="customerPickerOpen.set(false)">Done</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-select label="1. Department" labelPlacement="stacked" [(ngModel)]="bdForm.customerType" (ionChange)="bdForm.picName = ''">
+            <ion-select-option value="Consultant/Architect">Consultant/Architect</ion-select-option>
+            <ion-select-option value="Developer">Developer</ion-select-option>
+            <ion-select-option value="Project Owner">Project Owner</ion-select-option>
+          </ion-select>
+        </ion-item>
+        @if (bdForm.customerType) {
+          <ion-item>
+            <ion-select label="2. PIC Name" labelPlacement="stacked" [(ngModel)]="bdForm.picName" (ionChange)="customerPickerOpen.set(false)">
+              @for (pic of filteredPics(); track pic.id || $index) {
+                <ion-select-option [value]="pic.fullName">{{ pic.fullName }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        }
       </ion-content>
     </ng-template>
   </ion-modal>

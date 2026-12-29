@@ -1,14 +1,13 @@
 export const STAGES: { name: string; progress: number }[] = [
+  { name: 'Introduction', progress: 5 },
   { name: 'Lead / Inquiry', progress: 10 },
   { name: 'Site Survey / Lux Simulation', progress: 20 },
   { name: 'Quotation Sent', progress: 35 },
   { name: 'Technical Eval / POC', progress: 50 },
   { name: 'Negotiation', progress: 65 },
-  { name: 'Closed Won (PO Received)', progress: 75 },
-  { name: 'Delivery & Installation', progress: 85 },
-  { name: 'Testing & Commissioning (T&C)', progress: 95 },
-  { name: 'Completed', progress: 100 },
-  { name: 'Closed Lost', progress: 0 },
+  { name: 'PO Received', progress: 75 },
+  { name: 'Delivery & Installation / Testing (T&C)', progress: 100 },
+  { name: 'Unsuccessful', progress: 0 },
 ];
 export const PRODUCTS = ['Solar LED Streetlight', 'Zhaga LCU', 'Smart Pole', 'LED Streetlight', 'Other'];
 export function stageProgress(stage: string): number {

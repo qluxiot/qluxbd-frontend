@@ -98,11 +98,20 @@
       >
       <ion-content class="ion-padding">
         <ion-item
-          ><ion-select label="Customer" [(ngModel)]="form.customerId" [disabled]="!!editId">
+          ><ion-select label="Customer (Company)" [(ngModel)]="form.customerId" (ionChange)="form.picId = ''" [disabled]="!!editId">
             @for (c of customers(); track c.id) {
             <ion-select-option [value]="c.id">{{ c.customerCode }} - {{ c.companyName }}</ion-select-option> }
           </ion-select></ion-item
         >
+        @if (form.customerId) {
+        <ion-item
+          ><ion-select label="PIC" [(ngModel)]="form.picId">
+            @for (pic of selectedCustomerPics(); track pic.id || $index) {
+            <ion-select-option [value]="pic.id || pic.fullName">{{ pic.fullName }} ({{ pic.designation || 'PIC' }})</ion-select-option>
+            }
+          </ion-select></ion-item
+        >
+        }
         @if (pics().length) {
         <ion-item lines="none"
           ><ion-label>
@@ -122,10 +131,13 @@
           ><ion-input label="Site location" labelPlacement="floating" [(ngModel)]="form.siteLocation"></ion-input
         ></ion-item>
         <ion-item
-          ><ion-select label="Products offered" [multiple]="true" [(ngModel)]="form.productsOffered">
-            @for (o of products; track o) { <ion-select-option [value]="o">{{ o }}</ion-select-option> }
-          </ion-select></ion-item
-        >
+          ><ion-textarea
+            label="Products offered"
+            labelPlacement="floating"
+            rows="2"
+            [(ngModel)]="form.productsText"
+          ></ion-textarea
+        ></ion-item>
         <ion-item
           ><ion-input
             label="Project value (MYR)"
@@ -183,17 +195,30 @@
             @for (s of stages; track s.name) { <ion-select-option [value]="s.name">{{ s.name }}</ion-select-option> }
           </ion-select></ion-item
         >
-        <ion-item
-          ><ion-range
-            label="Progress"
-            [min]="0"
-            [max]="100"
-            [pin]="true"
-            [(ngModel)]="form.progressPercentage"
-          ></ion-range
-          ><ion-note slot="end">{{ form.progressPercentage }}%</ion-note></ion-item
-        >
-        @if (form.stage === 'Closed Lost') {
+        <ion-item>
+          <div style="width: 100%; padding: 8px 0;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <ion-range
+                label="Progress"
+                [min]="0"
+                [max]="100"
+                [step]="25"
+                [snaps]="true"
+                [pin]="true"
+                [(ngModel)]="form.progressPercentage"
+                style="flex: 1;"
+              ></ion-range>
+              <ion-note>{{ form.progressPercentage }}%</ion-note>
+            </div>
+            <ion-textarea
+              label="Progress Remark"
+              labelPlacement="floating"
+              rows="2"
+              [(ngModel)]="form.progressRemark"
+            ></ion-textarea>
+          </div>
+        </ion-item>
+        @if (form.stage === 'Unsuccessful' || form.stage === 'Closed Lost') {
         <ion-item
           ><ion-input label="Lost reason" labelPlacement="floating" [(ngModel)]="form.lostReason"></ion-input
         ></ion-item>

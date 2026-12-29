@@ -13,6 +13,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonText,
+  IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -23,7 +24,7 @@ import { AuthService } from '../../../core/auth.service';
 import type { Customer, Pic, User } from '../../../core/models';
 import { myr } from '../../../core/models';
 
-const blankPic = (): Pic => ({ fullName: '', phoneNumber: '', email: '', designation: '' });
+const blankPic = (): Pic => ({ fullName: '', phoneNumber: '', email: '', designation: '', customerType: '', remarks: '' } as Pic);
 
 @Component({
   selector: 'app-customers',
@@ -42,6 +43,7 @@ const blankPic = (): Pic => ({ fullName: '', phoneNumber: '', email: '', designa
     IonSelect,
     IonSelectOption,
     IonText,
+    IonTextarea,
     IonTitle,
     IonToolbar,
   ],
@@ -56,7 +58,7 @@ export class CustomersPage {
   error = signal('');
   search = '';
   editId = '';
-  form = { companyName: '', address: '', stateRegion: '', ownerId: '' };
+  form = { companyName: '', address: '', stateRegion: '', customerType: '', remarks: '', ownerId: '' };
   pics: Pic[] = [blankPic(), blankPic(), blankPic()];
   fmt = myr;
 
@@ -76,9 +78,16 @@ export class CustomersPage {
       companyName: c?.companyName ?? '',
       address: c?.address ?? '',
       stateRegion: c?.stateRegion ?? '',
+      customerType: (c as { customerType?: string } | undefined)?.customerType ?? '',
+      remarks: (c as { remarks?: string } | undefined)?.remarks ?? '',
       ownerId: c?.ownerId ?? '',
     };
-    this.pics = [0, 1, 2].map((i) => ({ ...blankPic(), ...(c?.pics?.[i] ?? {}) }));
+    this.pics = c?.pics?.length ? c.pics.map((p) => ({ ...blankPic(), ...p })) : [blankPic()];
+    this.open.set(true);
+  }
+
+  addPic(): void {
+    this.pics.push(blankPic());
     this.open.set(true);
   }
 
@@ -99,6 +108,8 @@ export class CustomersPage {
         phoneNumber: p.phoneNumber,
         email: p.email,
         ...(p.designation ? { designation: p.designation } : {}),
+        ...((p as { customerType?: string }).customerType ? { customerType: (p as { customerType?: string }).customerType } : {}),
+        ...((p as { remarks?: string }).remarks !== undefined ? { remarks: (p as { remarks?: string }).remarks } : {}),
       }));
     if (pics.some((p) => !p.fullName || !p.phoneNumber || !p.email)) {
       this.error.set('Each PIC needs name, phone and email');
@@ -106,6 +117,8 @@ export class CustomersPage {
     }
     const body: Record<string, unknown> = { companyName: this.form.companyName, address: this.form.address, pics };
     if (this.form.stateRegion) body['stateRegion'] = this.form.stateRegion;
+    if (this.form.customerType) body['customerType'] = this.form.customerType;
+    if (this.form.remarks !== undefined) body['remarks'] = this.form.remarks;
     if (this.auth.isAdmin() && this.form.ownerId) body['ownerId'] = this.form.ownerId;
     const req = this.editId ? this.customersApi.updateCustomer(this.editId, body) : this.customersApi.createCustomer(body);
     req.subscribe({

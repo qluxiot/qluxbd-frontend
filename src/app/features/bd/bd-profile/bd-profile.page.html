@@ -19,20 +19,22 @@
           <ion-card-content>
             <div style="display: flex; gap: 28px; align-items: center; padding: 8px 0;">
               <div>
-                <div style="font-size: 26px; font-weight: 700;">{{ projects().length }}</div>
-                <div style="font-size: 13px; color: var(--ion-color-medium);">Total Uploaded</div>
-              </div>
-              <div>
                 <div style="font-size: 26px; font-weight: 700; color: var(--ion-color-success);">
-                  {{ completedProjects().length }}
+                  {{ poReceivedProjects().length }}
                 </div>
-                <div style="font-size: 13px; color: var(--ion-color-medium);">Completed</div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">PO Received</div>
               </div>
               <div>
                 <div style="font-size: 26px; font-weight: 700; color: var(--ion-color-primary);">
-                  {{ activeProjects().length }}
+                  {{ projects().length }}
                 </div>
-                <div style="font-size: 13px; color: var(--ion-color-medium);">In Progress</div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Total Projects</div>
+              </div>
+              <div>
+                <div style="font-size: 26px; font-weight: 700; color: var(--ion-color-danger);">
+                  {{ unsuccessfulProjects().length }}
+                </div>
+                <div style="font-size: 13px; color: var(--ion-color-medium);">Total Unsuccessful</div>
               </div>
             </div>
           </ion-card-content>

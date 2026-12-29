@@ -38,9 +38,10 @@ import { PRODUCTS, STAGES, myr, stageProgress } from '../../../core/models';
 
 const blank = () => ({
   customerId: '',
+  picId: '',
   projectName: '',
   siteLocation: '',
-  productsOffered: [] as string[],
+  productsText: '',
   projectValue: 0,
   startDate: '',
   estimatedCompletionDate: '',
@@ -48,6 +49,7 @@ const blank = () => ({
   simulationCount: 0,
   stage: STAGES[0].name,
   progressPercentage: STAGES[0].progress,
+  progressRemark: '',
   lostReason: '',
 });
 
@@ -140,9 +142,10 @@ export class ProjectsPage {
     this.form = p
       ? {
           customerId: p.customerId,
+          picId: (p as { picId?: string }).picId ?? '',
           projectName: p.projectName,
           siteLocation: p.siteLocation,
-          productsOffered: p.productsOffered ?? [],
+          productsText: (p.productsOffered ?? []).join(', '),
           projectValue: Number(p.projectValue),
           startDate: p.startDate?.slice(0, 10) ?? '',
           estimatedCompletionDate: p.estimatedCompletionDate?.slice(0, 10) ?? '',
@@ -150,6 +153,7 @@ export class ProjectsPage {
           simulationCount: p.simulations?.length ?? 0,
           stage: p.stage,
           progressPercentage: p.progressPercentage,
+          progressRemark: (p as { progressRemark?: string }).progressRemark ?? '',
           lostReason: p.lostReason ?? '',
         }
       : blank();
@@ -161,6 +165,10 @@ export class ProjectsPage {
 
   onStage(): void {
     this.form.progressPercentage = stageProgress(this.form.stage);
+  }
+
+  selectedCustomerPics() {
+    return this.customers().find((c) => String(c.id) === String(this.form.customerId))?.pics ?? [];
   }
 
   save(): void {
@@ -180,7 +188,10 @@ export class ProjectsPage {
     const body: Record<string, unknown> = {
       projectName: f.projectName,
       siteLocation: f.siteLocation,
-      productsOffered: f.productsOffered,
+      productsOffered: f.productsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       projectValue: Number(f.projectValue),
       stage: f.stage,
       progressPercentage: Number(f.progressPercentage),
@@ -193,7 +204,8 @@ export class ProjectsPage {
     if (!this.editId && this.simDrafts.length > 0) {
       body['simulationTitles'] = this.simDrafts.map((d) => d.title);
     }
-    if (f.stage === 'Closed Lost') body['lostReason'] = f.lostReason;
+    if (f.progressRemark !== undefined) body['progressRemark'] = f.progressRemark;
+    if (f.stage === 'Unsuccessful' || f.stage === 'Closed Lost') body['lostReason'] = f.lostReason;
     const req = this.editId ? this.projectsApi.updateProject(this.editId, body) : this.projectsApi.createProject(body);
     req.subscribe({
       next: (created) => {

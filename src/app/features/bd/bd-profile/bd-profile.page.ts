@@ -60,6 +60,12 @@ export class BdProfilePage {
   projects = signal<Project[]>([]);
   loading = signal(false);
 
+  poReceivedProjects = computed(() =>
+    this.projects().filter((p) => p.stage === 'PO Received' || p.stage === 'Closed Won (PO Received)'),
+  );
+  unsuccessfulProjects = computed(() =>
+    this.projects().filter((p) => p.stage === 'Unsuccessful' || p.stage === 'Closed Lost'),
+  );
   completedProjects = computed(() => this.projects().filter((p) => p.stage === 'Completed'));
   activeProjects = computed(() => this.projects().filter((p) => p.stage !== 'Completed'));
 

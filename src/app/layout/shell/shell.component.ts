@@ -30,7 +30,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Customers', route: '/customers', roles: ['BD', 'SUPER_ADMIN'] },
   { label: 'IOT Simulations', route: '/iot', roles: ['IOT', 'SUPER_ADMIN'] },
   { label: 'My IOT Profile', route: '/iot-profile', roles: ['IOT'] },
-  { label: 'Team Chat', route: '/chat', roles: ['BD', 'IOT', 'SUPER_ADMIN'] },
   { label: 'Notifications', route: '/notifications', roles: ['IOT'], badge: true },
   { label: 'Team', route: '/team', roles: ['SUPER_ADMIN'] },
 ];

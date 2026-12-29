@@ -76,7 +76,24 @@
         <ion-item
           ><ion-input label="Designation" labelPlacement="floating" [(ngModel)]="p.designation"></ion-input
         ></ion-item>
-        } @if (error()) { <ion-text color="danger"><p>{{ error() }}</p></ion-text> }
+        <ion-item>
+          <ion-select label="Customer Type" labelPlacement="floating" [(ngModel)]="$any(p).customerType">
+            <ion-select-option value="Consultant/Architect">Consultant/Architect</ion-select-option>
+            <ion-select-option value="Developer">Developer</ion-select-option>
+            <ion-select-option value="Project Owner">Project Owner</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-textarea
+            label="Remarks / Description"
+            labelPlacement="floating"
+            rows="3"
+            [(ngModel)]="$any(p).remarks"
+          ></ion-textarea>
+        </ion-item>
+        }
+        <ion-button size="small" fill="outline" (click)="addPic()">+ Add PIC</ion-button>
+        @if (error()) { <ion-text color="danger"><p>{{ error() }}</p></ion-text> }
         <ion-button expand="block" (click)="save()">Save</ion-button>
         @if (editId) { <ion-button expand="block" color="danger" fill="outline" (click)="remove()">Delete</ion-button> }
       </ion-content>

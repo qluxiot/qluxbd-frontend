@@ -14,7 +14,6 @@ export const routes: Routes = [
       { path: 'projects', canActivate: [roleGuard('BD', 'SUPER_ADMIN')], loadComponent: () => import('./features/bd/projects/projects.page').then((m) => m.ProjectsPage) },
       { path: 'iot', canActivate: [roleGuard('IOT', 'SUPER_ADMIN')], loadComponent: () => import('./features/iot/iot/iot.page').then((m) => m.IotPage) },
       { path: 'iot-profile', canActivate: [roleGuard('IOT')], loadComponent: () => import('./features/iot/iot-profile/iot-profile.page').then((m) => m.IotProfilePage) },
-      { path: 'chat', loadComponent: () => import('./features/shared/chat/chat.page').then((m) => m.ChatPage) },
       { path: 'notifications', loadComponent: () => import('./features/shared/notifications/notifications.page').then((m) => m.NotificationsPage) },
       { path: 'minutes', loadComponent: () => import('./features/shared/minutes/minutes.page').then((m) => m.MinutesPage) },
       { path: 'bd-profile', canActivate: [roleGuard('BD', 'SUPER_ADMIN')], loadComponent: () => import('./features/bd/bd-profile/bd-profile.page').then((m) => m.BdProfilePage) },

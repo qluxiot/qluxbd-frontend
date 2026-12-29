@@ -11,6 +11,9 @@ export interface MinuteMeeting {
   venue?: string | null;
   discussions?: string | null;
   action?: string | null;
+  customerType?: string | null;
+  customerId?: string | number | null;
+  projectId?: string | number | null;
   fileName?: string | null;
   createdBy?: { id: string; fullName: string; role: string } | null;
   createdAt: string;
@@ -31,8 +34,27 @@ export class MinutesApi {
     venue?: string;
     discussions?: string;
     action?: string;
+    customerType?: string;
+    customerId?: string;
+    projectId?: string;
   }): Observable<MinuteMeeting> {
     return this.http.post<MinuteMeeting>(`${this.base}/minutes/bd`, body);
+  }
+
+  updateBd(
+    id: string,
+    body: {
+      agenda?: string;
+      meetingDate?: string;
+      venue?: string;
+      discussions?: string;
+      action?: string;
+      customerType?: string;
+      customerId?: string;
+      projectId?: string;
+    },
+  ): Observable<MinuteMeeting> {
+    return this.http.patch<MinuteMeeting>(`${this.base}/minutes/bd/${id}`, body);
   }
 
   createIot(agenda: string, file: File): Observable<MinuteMeeting> {
