@@ -13,5 +13,6 @@ export interface AppNotification {
   title: string;
   message: string;
   isRead: boolean;
+  projectId?: string | null;
   createdAt: string;
 }

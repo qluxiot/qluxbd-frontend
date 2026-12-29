@@ -12,8 +12,8 @@ export interface MinuteMeeting {
   discussions?: string | null;
   action?: string | null;
   customerType?: string | null;
-  customerId?: string | number | null;
-  projectId?: string | number | null;
+  customerId?: string | null;
+  projectId?: string | null;
   fileName?: string | null;
   createdBy?: { id: string; fullName: string; role: string } | null;
   createdAt: string;

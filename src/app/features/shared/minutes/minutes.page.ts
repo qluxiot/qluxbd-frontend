@@ -136,7 +136,7 @@ export class MinutesPage {
     return this.customers().find((c) => String(c.id) === String(this.bdForm.customerId))?.companyName || '';
   }
 
-  companyName(customerId?: string | number | null): string {
+  companyName(customerId?: string | null): string {
     if (!customerId) return '';
     return this.customers().find((c) => String(c.id) === String(customerId))?.companyName || '';
   }

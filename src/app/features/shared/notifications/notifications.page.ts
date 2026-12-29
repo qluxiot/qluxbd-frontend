@@ -73,9 +73,8 @@ export class NotificationsPage {
         },
       });
     }
-    const projectId = (n as AppNotification & { projectId?: string | number | null }).projectId;
-    if (projectId) {
-      this.router.navigate(['/iot'], { queryParams: { projectId } });
+    if (n.projectId) {
+      this.router.navigate(['/iot'], { queryParams: { projectId: n.projectId } });
     }
   }
 
