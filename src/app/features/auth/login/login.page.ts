@@ -27,9 +27,15 @@ export class LoginPage {
         this.busy.set(false);
         void this.router.navigateByUrl('/home');
       },
-      error: () => {
+      error: (err: { status?: number; error?: { message?: string | string[] } }) => {
         this.busy.set(false);
-        this.error.set('Invalid username or password');
+        if (err.status === 0) {
+          this.error.set('Cannot connect to server. Please ensure the backend is running.');
+        } else if (err.status === 401) {
+          this.error.set('Invalid username or password');
+        } else {
+          this.error.set([err.error?.message ?? 'Login failed'].flat().join(', '));
+        }
       },
     });
   }
