@@ -62,8 +62,12 @@ export class CustomersPage {
   pics: Pic[] = [blankPic(), blankPic(), blankPic()];
   fmt = myr;
 
-  constructor() {
-    if (this.auth.isAdmin()) this.usersApi.users().subscribe((u) => this.users.set(u));
+  ionViewWillEnter(): void {
+    if (this.auth.isAdmin()) {
+      this.usersApi.users().subscribe((u) => this.users.set(u));
+    } else {
+      this.users.set([]);
+    }
     this.load();
   }
 

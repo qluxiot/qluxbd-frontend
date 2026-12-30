@@ -117,9 +117,14 @@ export class ProjectsPage {
   remark = '';
   form = blank();
 
-  constructor() {
+  ionViewWillEnter(): void {
+    if (!this.auth.isAdmin()) {
+      this.ownerFilter = '';
+      this.users.set([]);
+    } else {
+      this.usersApi.users().subscribe((u) => this.users.set(u));
+    }
     this.customersApi.customers().subscribe((c) => this.customers.set(c));
-    if (this.auth.isAdmin()) this.usersApi.users().subscribe((u) => this.users.set(u));
     this.load();
     const openId = this.route.snapshot.queryParamMap.get('open');
     if (openId) this.projectsApi.project(openId).subscribe((p) => this.openProject(p));

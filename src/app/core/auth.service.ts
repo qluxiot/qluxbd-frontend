@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular';
 import type { Observable } from 'rxjs';
 import { tap } from 'rxjs';
 
@@ -14,7 +14,7 @@ const USER_KEY = 'qlux_user';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
-  private router = inject(Router);
+  private nav = inject(NavController);
   readonly user = signal<User | null>(AuthService.readUser());
   readonly isAdmin = computed(() => this.user()?.role === 'SUPER_ADMIN');
 
@@ -50,6 +50,6 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.user.set(null);
-    void this.router.navigateByUrl('/login');
+    void this.nav.navigateRoot('/login');
   }
 }
